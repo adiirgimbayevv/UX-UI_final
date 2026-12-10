@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacroBar — Live Interactive Web App (Stage 7: Design-to-Code)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Top Interactive Defense Showcase Bar -->
+  <header class="demo-topbar">
+    <div class="demo-brand">
+      <span class="brand-logo-box">⚡</span>
+      <div>
+        <h1>Macro<span>Bar</span> — Stage 7 Coded Implementation</h1>
+        <div class="demo-sub">Team: Irgimbayev Adi &amp; Ydyrys Yertis · 1:1 Match with 11 Figma Screens &amp; 55 Local Variables</div>
+      </div>
+    </div>
+
+    <div class="demo-controls">
+      <button id="btn-view-guest" class="ctrl-pill active" onclick="goScreen('landing')">1. Guest Flow</button>
+      <button id="btn-view-member" class="ctrl-pill" onclick="AppState.is_logged_in=true; AppState.selected_role='Member'; goScreen('builder','Builder')">2. Member Builder</button>
+      <button id="btn-view-admin" class="ctrl-pill" onclick="goScreen('admin')">3. Barista POS (1280px)</button>
+      <button class="ctrl-pill" onclick="toggleTheme()">🌙/☀️ Switch Mode</button>
+      <button class="ctrl-pill" onclick="toggleVarsPanel()">{} Live Variables</button>
+      <a class="ctrl-pill" href="https://www.figma.com/design/uT8iUYBUE1T6j0Dj098ODR/MacroBar---Final-UI-UX-Project" target="_blank" rel="noopener">Figma File &nearr;</a>
+    </div>
+  </header>
+
+  <main class="stage-layout">
+
+    <!-- ==================== MOBILE APP SHELL (SCREENS 01 – 10) ==================== -->
+    <section id="phone-shell" class="phone-shell" data-theme="dark" aria-label="MacroBar Mobile Application">
+      <div class="status-bar">
+        <span>9:41</span>
+        <span>5G 🔋</span>
+      </div>
+
+      <div id="screen-viewport" class="screen-viewport"></div>
+      <div id="sticky-dock-slot"></div>
+      <div id="bottom-nav-slot"></div>
+
+      <!-- SCREEN 06: EVENING CAFFEINE WARNING MODAL OVERLAY -->
+      <div id="caffeine-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Evening Caffeine Alert">
+        <div class="modal-card">
+          <div class="top-nav-row">
+            <span style="color:var(--text-warning); font-size:11px; font-weight:800; letter-spacing:0.05em;">⚠️ SAFETY CHECK / AFTER 18:00</span>
+            <button class="icon-btn" style="width:30px; height:30px; font-size:13px;" onclick="AppState.show_caffeine_modal=false; renderAll()">✕</button>
+          </div>
+          <div class="heading-2">Evening Caffeine Alert (200mg)</div>
+          <p class="muted">Adding a 200mg caffeine booster after 18:00 may impact deep sleep recovery. Swap to +5g Creatine instead?</p>
+          <button class="btn-primary" onclick="resolveCaffeineModal(true)">Swap to +5g Creatine</button>
+          <button class="btn-secondary" onclick="resolveCaffeineModal(false)">Keep 200mg Caffeine Anyway</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BARISTA STAFF POS PANEL (SCREEN 11: 1280px) ==================== -->
+    <section id="admin-shell" class="admin-shell" data-theme="dark" aria-label="MacroBar Barista Admin POS">
+      <aside class="admin-sidebar">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span class="brand-logo-box">⚡</span>
+            <div>
+              <strong style="font-family:var(--font-display); font-size:14px;">MacroBar Staff</strong>
+              <div class="muted" style="font-size:10px;">POINT OF SALE</div>
+            </div>
+          </div>
+          <div class="ui-card" style="padding:10px;">
+            <div class="muted" style="font-size:9.5px; font-weight:700;">ACTIVE BRANCH</div>
+            <strong style="font-size:12px;">📍 Invictus Samal Bar</strong>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div class="muted" style="font-size:10px; font-weight:700;">WORKSPACE</div>
+            <button class="btn-primary" style="min-height:40px; font-size:12.5px; justify-content:flex-start;">🕒 Live Order Queue</button>
+            <button class="btn-secondary" style="min-height:38px; font-size:12px; text-align:left;" onclick="toggleTheme()">🌙 Toggle Dark/Light</button>
+          </div>
+        </div>
+        <button class="btn-secondary" style="min-height:40px; font-size:12px;" onclick="AppState.is_logged_in=true; AppState.selected_role='Member'; goScreen('builder','Builder')">&larr; Switch to Member View</button>
+      </aside>
+
+      <div class="admin-main">
+        <div class="top-nav-row">
+          <div>
+            <div class="kicker">BARISTA CONSOLE / OPERATIONS</div>
+            <div class="heading-1">Live Order Queue</div>
+            <div class="muted" style="font-size:12px;">Changes here sync live with the Member Shake Builder &amp; Pickup Pass #B-24</div>
+          </div>
+          <span class="pill pill-success">🟢 Live at Invictus Samal</span>
+        </div>
+
+        <div class="admin-kpis">
+          <div class="ui-card">
+            <span class="muted" style="font-size:11px;">Active Queue</span>
+            <strong id="admin-active-count" class="heading-1 tabular" style="color:var(--brand-primary); background:var(--brand-on-primary); width:fit-content; padding:0 6px; border-radius:6px;">2</strong>
+            <span class="muted" style="font-size:10px;">LIVE ORDERS</span>
+          </div>
+          <div class="ui-card">
+            <span class="muted" style="font-size:11px;">Avg Wait Time</span>
+            <strong class="heading-1 tabular" style="color:var(--text-info);">1m 12s</strong>
+            <span class="muted" style="font-size:10px;">TARGET &lt; 90 SEC</span>
+          </div>
+          <div class="ui-card">
+            <span class="muted" style="font-size:11px;">AOV Today</span>
+            <strong class="heading-1 tabular">2,680 ₸</strong>
+            <span class="muted" style="font-size:10px;">+22% VIA BOOSTERS</span>
+          </div>
+          <div class="ui-card">
+            <span class="muted" style="font-size:11px;">Allergen Safety</span>
+            <strong class="heading-1 tabular" style="color:var(--text-success);">0</strong>
+            <span style="font-size:10px; color:var(--text-success); font-weight:700;">ZERO ALLERGEN ERRORS</span>
+          </div>
+        </div>
+
+        <div class="admin-board-wrap">
+          <div class="queue-col">
+            <strong style="color:var(--text-warning); font-size:12.5px;">🕒 On Hold (Paid)</strong>
+            <div id="col-hold" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div class="queue-col">
+            <strong style="color:var(--text-info); font-size:12.5px;">⚡ Blending Now</strong>
+            <div id="col-blending" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div class="queue-col">
+            <strong style="color:var(--text-success); font-size:12.5px;">✓ Ready at Shelf</strong>
+            <div id="col-ready" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+          <div class="queue-col">
+            <div class="top-nav-row">
+              <strong style="font-size:12.5px;">Live Stock</strong>
+              <span id="admin-stock-summary" class="pill" style="font-size:10px; padding:2px 6px;">3 ON / 1 OFF</span>
+            </div>
+            <div id="stock-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LIVE FIGMA VARIABLES INSPECTOR ==================== -->
+    <aside id="vars-panel" class="vars-panel" aria-label="Live Figma Variables Inspector">
+      <div class="top-nav-row">
+        <strong style="font-family:var(--font-display); color:#CCFF00; font-size:13px;">{} Live AppState Variables</strong>
+        <span style="font-size:10px; color:#9CA3AF;">Figma 1:1 Sync</span>
+      </div>
+      <p style="font-size:11px; color:#9CA3AF; line-height:1.35;">
+        Click any modifier, radio button, theme switch, or Barista stock toggle to watch the exact Figma variables update in real time.
+      </p>
+      <div id="vars-list" style="display:flex; flex-direction:column; gap:5px;"></div>
+      <div style="border-top:1px solid #262B36; padding-top:8px; display:flex; flex-direction:column; gap:5px; font-size:11px;">
+        <strong style="color:#E2E8F0;">Project Deliverables:</strong>
+        <a href="01_Stage1_Technical_Specification_MacroBar.html" target="_blank" style="color:#38BDF8;">📄 Stage 1: Technical Spec</a>
+        <a href="02_Stage2_JTBD_Analysis_MacroBar.html" target="_blank" style="color:#38BDF8;">📄 Stage 2: JTBD Analysis</a>
+        <a href="03_Stage3_User_Flows_MacroBar.html" target="_blank" style="color:#38BDF8;">📄 Stage 3: 3 Role User Flows</a>
+      </div>
+    </aside>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

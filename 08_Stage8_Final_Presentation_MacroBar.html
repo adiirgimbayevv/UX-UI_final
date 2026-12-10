@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>08_Final_Presentation_MacroBar — UI/UX Final Defense Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0F1115;
+      --bg-card: #181B22;
+      --bg-elev: #222630;
+      --border: #2E3440;
+      --white: #FFFFFF;
+      --muted: #9CA3AF;
+      --volt: #CCFF00;
+      --emerald: #10B981;
+      --sky: #38BDF8;
+      --amber: #F59E0B;
+      --coral: #EF4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #050608;
+      color: var(--white);
+      padding: 60px 20px 40px;
+    }
+
+    .toolbar {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: #0F1115; border-bottom: 2px solid var(--volt);
+      padding: 10px 24px; display: flex; justify-content: space-between; align-items: center;
+      z-index: 9999; font-size: 13px;
+    }
+    .badge { background: var(--volt); color: #0F1115; font-weight: 800; padding: 4px 10px; border-radius: 6px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11px; }
+    .btn { background: var(--volt); color: #0F1115; border: none; padding: 7px 16px; border-radius: 6px; font-weight: 800; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; }
+
+    .deck { display: flex; flex-direction: column; align-items: center; gap: 26px; }
+
+    /* 16:9 Widescreen Slide (297mm x 167mm) */
+    .slide {
+      width: 297mm;
+      height: 167mm;
+      background: var(--bg-dark);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13mm 16mm 10mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+
+    @page { size: 297mm 167mm; margin: 0; }
+    @media print {
+      body { padding: 0; background: #0F1115; }
+      .toolbar { display: none !important; }
+      .deck { gap: 0; }
+      .slide { border: none; border-radius: 0; box-shadow: none; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+    .slide-top {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px; margin-bottom: 12px;
+      font-size: 8.5pt; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    }
+    .speaker-pill {
+      background: rgba(204,255,0,0.14); color: var(--volt); border: 1px solid rgba(204,255,0,0.4);
+      padding: 2px 9px; border-radius: 99px; font-size: 8pt; font-weight: 700;
+    }
+    .slide-foot {
+      border-top: 1px solid var(--border); padding-top: 6px;
+      display: flex; justify-content: space-between; font-size: 8pt; color: var(--muted);
+    }
+
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .h-title { font-size: 22pt; font-weight: 800; line-height: 1.15; margin-bottom: 10px; letter-spacing: -0.02em; }
+    .h-title span { color: var(--volt); }
+    .lead { font-size: 10.5pt; color: #CBD5E1; line-height: 1.45; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    .box {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px;
+    }
+    .box-volt { border-top: 3.5px solid var(--volt); }
+    .box-green { border-top: 3.5px solid var(--emerald); }
+    .box-sky { border-top: 3.5px solid var(--sky); }
+    .box-amber { border-top: 3.5px solid var(--amber); }
+    .box-red { border-top: 3.5px solid var(--coral); }
+
+    ul.list { list-style: none; padding: 0; }
+    ul.list li { position: relative; padding-left: 15px; margin-bottom: 6px; font-size: 9.5pt; color: #E2E8F0; line-height: 1.38; }
+    ul.list li::before { content: "▸"; position: absolute; left: 0; color: var(--volt); font-weight: 900; }
+
+    .kpi-big { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 24pt; font-weight: 800; color: var(--volt); line-height: 1.1; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 8.5pt; color: var(--volt); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+    th, td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+    th { background: var(--bg-elev); color: var(--volt); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 8pt; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="badge">STAGE 8 • FINAL DEFENSE PRESENTATION (15 PTS)</span>
+      <span><strong>MacroBar</strong> (12 Widescreen Slides + 13 Oral Defense Q&amp;A Answers) • Team: Irgimbayev Adi &amp; Ydyrys Yertis</span>
+    </div>
+    <button class="btn" onclick="window.print()">🖨️ Export Slides as PDF (Ctrl + P)</button>
+  </div>
+
+  <div class="deck">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide" style="background:radial-gradient(circle at 85% 20%, rgba(204,255,0,0.16), transparent 45%), #0F1115;">
+      <div class="slide-top">
+        <span>UI/UX DESIGN • FINAL EXAMINATION DEFENSE</span>
+        <span class="speaker-pill">Speakers: Adi &amp; Yertis (1 min)</span>
+      </div>
+      <div style="my: auto;">
+        <div style="display:inline-block; background:rgba(204,255,0,0.14); color:var(--volt); border:1px solid var(--volt); padding:4px 12px; border-radius:99px; font-size:9pt; font-weight:700; margin-bottom:14px;">
+          FROM UX RESEARCH TO INTERACTIVE PRODUCT
+        </div>
+        <h1 style="font-size:44pt; font-weight:800; letter-spacing:-0.03em; line-height:1.05; margin-bottom:12px;">
+          Macro<span style="color:var(--volt);">Bar</span>
+        </h1>
+        <p style="font-size:15pt; color:#E2E8F0; max-width:78%; line-height:1.4; margin-bottom:24px;">
+          Zero Queue. Exact Macros. A Pre-Order, Real-Time Macronutrient Customizer &amp; Smart Queue Management Platform for Gym Shake Bars.
+        </p>
+        <div class="grid-2" style="max-width:74%;">
+          <div class="box box-volt">
+            <div style="font-size:8.5pt; color:var(--volt); font-weight:700;">STUDENT 1 • UX RESEARCH, IA &amp; CODE LEAD</div>
+            <div style="font-size:13pt; font-weight:800; margin-top:3px;">Irgimbayev Adi</div>
+            <div style="font-size:8.5pt; color:var(--muted); margin-top:2px;">Technical Spec, JTBD, 3 User Flows, Coded Web App &amp; Deploy</div>
+          </div>
+          <div class="box box-sky">
+            <div style="font-size:8.5pt; color:var(--sky); font-weight:700;">STUDENT 2 • DESIGN SYSTEM, UI &amp; VARIABLES LEAD</div>
+            <div style="font-size:13pt; font-weight:800; margin-top:3px;">Ydyrys Yertis</div>
+            <div style="font-size:8.5pt; color:var(--muted); margin-top:2px;">UI Kit, 55 Figma Variables, 11 High-Fi Screens &amp; Prototype</div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>MacroBar Final Project • December 2026</span>
+        <span>Slide <strong>01</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PROBLEM STATEMENT & OVERVIEW -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>01 • PROJECT OVERVIEW &amp; PROBLEM STATEMENT</span>
+        <span class="speaker-pill">Speaker: Irgimbayev Adi (1.5 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">Why Gym Shake Bars Break During <span>18:00–21:00 Rush Hour</span></h2>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="box box-red">
+            <h3 style="color:var(--coral); font-size:12pt; margin-bottom:8px;">Member Pain Points</h3>
+            <ul class="list">
+              <li><strong>8–15 min post-workout queues</strong> at Invictus / World Class bars; ~30% of athletes walk away empty-handed.</li>
+              <li><strong>Zero macro transparency:</strong> printed menus hide Kcal, Protein, sugar, and Whey Concentrate vs. Isolate swaps.</li>
+              <li><strong>Allergen &amp; timing risk:</strong> verbal orders over loud blenders cause lactose errors, while early counter orders warm up and separate.</li>
+            </ul>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--emerald); font-size:12pt; margin-bottom:8px;">The MacroBar Solution</h3>
+            <ul class="list">
+              <li><strong>4-Step Live Macro Builder:</strong> recalculates Kcal, Protein, Carbs, Fats &amp; KZT in &lt;100ms on every ingredient tap.</li>
+              <li><strong>"Hold Until I Tap" Smart Timing:</strong> pay between sets, trigger fresh blending 4 minutes before leaving the shower.</li>
+              <li><strong>Lactose-Free Lock &amp; Barista POS:</strong> zero dairy mix-ups and live out-of-stock sync between staff and members.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid-4">
+          <div class="box"><div class="kpi-big">&lt;90s</div><div style="font-size:8.5pt; color:var(--muted);">Target Counter Wait (vs 11 min)</div></div>
+          <div class="box"><div class="kpi-big">&le;60s</div><div style="font-size:8.5pt; color:var(--muted);">Custom Shake Build Time</div></div>
+          <div class="box"><div class="kpi-big">+22%</div><div style="font-size:8.5pt; color:var(--muted);">AOV Growth (2,200 &rarr; 2,700 ₸)</div></div>
+          <div class="box"><div class="kpi-big">100%</div><div style="font-size:8.5pt; color:var(--muted);">WCAG 2.2 AA &amp; 48px Targets</div></div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>MacroBar Final Project • Stage 1 Deliverable</span>
+        <span>Slide <strong>02</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: PROJECT BRIEF & TECHNICAL SPECIFICATION -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>02 • PROJECT BRIEF &amp; TECHNICAL SPECIFICATION</span>
+        <span class="speaker-pill">Speaker: Irgimbayev Adi (1 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">Technical Specification: <span>10 Functional &amp; 6 Non-Functional Reqs</span></h2>
+        <div class="grid-3">
+          <div class="box box-volt">
+            <h3 style="font-size:11pt; color:var(--volt); margin-bottom:8px;">Functional Scope (FR-01 – FR-10)</h3>
+            <ul class="list">
+              <li><strong>FR-01:</strong> 3-Role Auth &amp; Guest Checkout Gate.</li>
+              <li><strong>FR-02/03:</strong> Goal/Lactose Filters + Real-Time Macro &amp; Price Engine.</li>
+              <li><strong>FR-04:</strong> Evening Caffeine (&gt;150mg) Safety Modal.</li>
+              <li><strong>FR-06/07:</strong> Smart Timing + Express Pickup Pass <code>#B-24</code>.</li>
+              <li><strong>FR-09/10:</strong> Light/Dark Modes &amp; Barista POS Stock Sync.</li>
+            </ul>
+          </div>
+          <div class="box box-sky">
+            <h3 style="font-size:11pt; color:var(--sky); margin-bottom:8px;">Non-Functional (NFR-01 – NFR-06)</h3>
+            <ul class="list">
+              <li><strong>Latency:</strong> &lt;100ms client macro updates; &lt;2s load.</li>
+              <li><strong>WCAG 2.2 AA:</strong> &ge;4.5:1 contrast in BOTH Dark &amp; Light modes (14.8:1 AAA on Volt CTA).</li>
+              <li><strong>Ergonomics:</strong> <code>48&times;48 px</code> touch targets in lower 35% thumb zone.</li>
+              <li><strong>Localization:</strong> Latin/Cyrillic/Kazakh glyph support + KZT (<code>₸</code>).</li>
+            </ul>
+          </div>
+          <div class="box box-amber">
+            <h3 style="font-size:11pt; color:var(--amber); margin-bottom:8px;">Scope &amp; Boundaries</h3>
+            <ul class="list">
+              <li><strong>In-Scope:</strong> Full UX Docs, Figma UI Kit + 55 Variables, 11 High-Fi Screens, Coded App + Live URL.</li>
+              <li><strong>Out-of-Scope:</strong> No external city courier delivery (strictly in-club Express Click &amp; Collect), no exercise rep logging, simulated Kaspi QR payment.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 1: 01_Stage1_Technical_Specification_MacroBar.pdf (4 Pages)</span>
+        <span>Slide <strong>03</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: TARGET AUDIENCE & JTBD -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>03 • TARGET AUDIENCE &amp; JOBS TO BE DONE (JTBD)</span>
+        <span class="speaker-pill">Speaker: Irgimbayev Adi (1.5 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">Target Users &amp; <span>Jobs To Be Done</span> Framework</h2>
+        <div class="grid-3" style="margin-bottom:12px;">
+          <div class="box box-green">
+            <strong style="color:var(--emerald); font-size:10pt;">⚙️ FUNCTIONAL JOBS</strong>
+            <p style="font-size:8.6pt; color:#CBD5E1; margin-top:4px;">Hit 35g+ protein &amp; 5g Creatine under 220 kcal; exclude lactose/late caffeine; sync blending with shower exit; process rush-hour POS orders error-free.</p>
+          </div>
+          <div class="box box-sky">
+            <strong style="color:var(--sky); font-size:10pt;">💙 EMOTIONAL JOBS</strong>
+            <p style="font-size:8.6pt; color:#CBD5E1; margin-top:4px;">Feel in control of diet goals; feel safe from stomach pain or insomnia; eliminate social awkwardness of holding up a busy bar line with questions.</p>
+          </div>
+          <div class="box box-volt">
+            <strong style="color:var(--volt); font-size:10pt;">🌟 SOCIAL JOBS</strong>
+            <p style="font-size:8.6pt; color:#CBD5E1; margin-top:4px;">Appear as a disciplined, tech-savvy athlete walking past the queue to grab cup <code>#B-24</code>; share custom stacks with gym buddies.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box" style="border-left:4px solid var(--volt);">
+            <div class="mono" style="margin-bottom:4px;">JTBD #01 (Busy Lifter — 55% Segment)</div>
+            <p style="font-size:9pt;"><strong>When</strong> I finish my last lifting set at 19:45 during rush hour, <strong>I want to</strong> pre-pay and tap "Start Blending" 4 minutes before exiting the shower, <strong>so I can</strong> grab an ice-cold shake in &lt;90 sec without waiting in line.</p>
+          </div>
+          <div class="box" style="border-left:4px solid var(--emerald);">
+            <div class="mono" style="color:var(--emerald); margin-bottom:4px;">JTBD #02 &amp; #03 (Macro / Lactose-Free — 30% Segment)</div>
+            <p style="font-size:9pt;"><strong>When</strong> I customize a post-workout shake on a cutting diet with lactose intolerance, <strong>I want to</strong> lock out dairy and watch Kcal/P/C/F update live, <strong>so I can</strong> stay under 220 kcal with zero digestive risk.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 2: 02_Stage2_JTBD_Analysis_MacroBar.pdf (6 Complete Job Stories)</span>
+        <span>Slide <strong>04</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: USER ROLES & 3 SEPARATE USER FLOWS -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>04 • USER ROLES &amp; SEPARATE USER FLOW DIAGRAMS</span>
+        <span class="speaker-pill">Speaker: Irgimbayev Adi (1.5 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">3 Separate User Flows with <span>Decision Points &amp; Error Paths</span></h2>
+        <div class="grid-3">
+          <div class="box box-amber">
+            <h3 style="color:var(--amber); font-size:11.5pt; margin-bottom:6px;">1. Guest User Flow</h3>
+            <ul class="list">
+              <li><strong>Entry:</strong> Scans QR at gym bar &rarr; Landing Page.</li>
+              <li><strong>Try Before Sign-Up:</strong> Explores menu &amp; tests Shake Builder.</li>
+              <li><strong>Decision Gate:</strong> <code>is_logged_in == false</code> &rarr; saves draft &amp; opens Sign In screen.</li>
+              <li><strong>Error Branch:</strong> Wrong OTP triggers red inline error state + retry loop.</li>
+            </ul>
+          </div>
+          <div class="box box-volt">
+            <h3 style="color:var(--volt); font-size:11.5pt; margin-bottom:6px;">2. Club Member Flow (Core)</h3>
+            <ul class="list">
+              <li><strong>Fast vs. Custom:</strong> 1-Tap Saved Stack OR 4-Step Shake Builder.</li>
+              <li><strong>Safety Decision:</strong> &gt;150mg Caffeine after 18:00 &rarr; Warning Modal.</li>
+              <li><strong>Checkout &amp; Error:</strong> Smart Timing + Payment Declined fallback.</li>
+              <li><strong>Success:</strong> Pickup Pass <code>#B-24</code> &rarr; "Start Blending" &rarr; Ready &lt;90s.</li>
+            </ul>
+          </div>
+          <div class="box box-sky">
+            <h3 style="color:var(--sky); font-size:11.5pt; margin-bottom:6px;">3. Barista / Admin Flow</h3>
+            <ul class="list">
+              <li><strong>Entry:</strong> Barista POS Login &rarr; Live Order Queue Board.</li>
+              <li><strong>Priority Split:</strong> Separates <em>On Hold</em> from active <em>Blending Now</em> tickets.</li>
+              <li><strong>Alt Stock Path:</strong> Ingredient depleted &rarr; Out-of-Stock toggle disables item in Member App &amp; sends swap prompt.</li>
+              <li><strong>Success:</strong> Taps "Mark Ready" &rarr; Push to Member.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 3: 03_Stage3_User_Flows_MacroBar.pdf (3 A4 Landscape SVG Diagrams)</span>
+        <span>Slide <strong>05</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: UI KIT & DESIGN SYSTEM (STAGE 4) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>05 • UI KIT &amp; DESIGN SYSTEM IN FIGMA</span>
+        <span class="speaker-pill">Speaker: Ydyrys Yertis (1.5 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">Consistent <span>Design System</span>: Tokens, 9 Components &amp; 5 States</h2>
+        <div class="grid-2">
+          <div class="box box-volt">
+            <h3 style="font-size:11pt; margin-bottom:8px;">Tokens, Palette &amp; Typography</h3>
+            <div style="display:flex; gap:6px; margin-bottom:10px;">
+              <span style="background:#0F1115; border:1px solid #475569; padding:5px 8px; border-radius:6px; font-size:8pt;">#0F1115</span>
+              <span style="background:#181B22; border:1px solid #475569; padding:5px 8px; border-radius:6px; font-size:8pt;">#181B22</span>
+              <span style="background:#CCFF00; color:#000; font-weight:800; padding:5px 8px; border-radius:6px; font-size:8pt;">#CCFF00</span>
+              <span style="background:#10B981; color:#000; font-weight:700; padding:5px 8px; border-radius:6px; font-size:8pt;">#10B981</span>
+              <span style="background:#38BDF8; color:#000; font-weight:700; padding:5px 8px; border-radius:6px; font-size:8pt;">#38BDF8</span>
+              <span style="background:#F59E0B; color:#000; font-weight:700; padding:5px 8px; border-radius:6px; font-size:8pt;">#F59E0B</span>
+              <span style="background:#EF4444; color:#fff; font-weight:700; padding:5px 8px; border-radius:6px; font-size:8pt;">#EF4444</span>
+            </div>
+            <ul class="list">
+              <li><strong>Two-Tier Architecture:</strong> <code>Primitives (18)</code> &rarr; <code>Semantic (17)</code> with Dark &amp; Light Modes (no raw hexes on layers!).</li>
+              <li><strong>Typography:</strong> <code>Plus Jakarta Sans</code> (Headings + Tabular Numerals) &amp; <code>Inter</code> (Body/Labels).</li>
+              <li><strong>Design Rules:</strong> 4/8px spacing scale, 4-col Mobile (393px) &amp; 12-col Admin (1280px) grids, 48px WCAG touch targets.</li>
+            </ul>
+          </div>
+          <div class="box box-green">
+            <h3 style="font-size:11pt; margin-bottom:8px;">All 9 Reusable Component Sets (Auto Layout + Variants)</h3>
+            <ul class="list">
+              <li><strong>1. Buttons</strong> (Primary/Secondary/Ghost/Danger &times; 5 states: Default, Hover, Active, Disabled, Error)</li>
+              <li><strong>2. Input Fields</strong> (Default, Focus, Error with inline helper, Disabled)</li>
+              <li><strong>3. Dropdowns</strong> (Club Branch &amp; Protein Brand selectors)</li>
+              <li><strong>4–5. Checkboxes &amp; Radio Buttons</strong> (Smart Timing &amp; Preferences)</li>
+              <li><strong>6. Cards</strong> (ProductCard, ModifierCard, BaristaOrderTicketCard)</li>
+              <li><strong>7–9. Navigation, 24px Icons &amp; Modals</strong> (Caffeine Alert &amp; Auth Gate)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 4: Figma Page "03 • UI Kit / Design System"</span>
+        <span>Slide <strong>06</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: HIGH-FIDELITY UI SCREENS (STAGE 5) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>06 • HIGH-FIDELITY UI DESIGN (11 COMPLETE SCREENS)</span>
+        <span class="speaker-pill">Speaker: Ydyrys Yertis (1.5 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">11 High-Fidelity Screens Covering <span>All 3 User Roles</span></h2>
+        <table style="margin-bottom:12px;">
+          <thead>
+            <tr><th style="width:18%;">Role</th><th style="width:42%;">Designed High-Fi Screens</th><th style="width:40%;">Key UX &amp; Accessibility Highlights</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Guest User</strong><br/>(2 Screens + Error)</td>
+              <td><code>01_Landing_Guest</code>, <code>02_Auth_Login_SignUp</code> (Default + Invalid OTP Error state)</td>
+              <td>High-impact shaker visual, clear KPI trust pills, red error border + inline recovery helper.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Club Member</strong><br/>(8 Screens + Modal)</td>
+              <td><code>03_Home_BarMenu</code>, <code>04_Product_Detail</code>, <code>05_Custom_Shake_Builder</code>, <code>06_Safety_Warning_Modal</code>, <code>07_Cart_Smart_Timing</code>, <code>08_Live_Pickup_Pass</code>, <code>09_Profile_Settings</code>, <code>10_Notifications</code></td>
+              <td>Sticky Live Macro Dock in bottom 35% thumb zone; locked Whole Milk icon under Lactose-Free Lock; #B-24 Express Pass; Weekly protein bar chart.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Barista Admin</strong><br/>(1280&times;800 POS)</td>
+              <td><code>11_Barista_Admin_Panel</code> (3-Column Queue + Live Ingredient Stock switches)</td>
+              <td>Zero-error <code>✓ 0g LACTOSE</code> ticket badges, 4 live bar KPIs, instant Out-of-Stock toggle switches.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="box" style="text-align:center; border-color:var(--volt); padding:10px;">
+          <span class="mono">Figma Link: https://www.figma.com/design/uT8iUYBUE1T6j0Dj098ODR/MacroBar---Final-UI-UX-Project</span>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 5: Figma Page "04 • High-Fi UI Screens"</span>
+        <span>Slide <strong>07</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: FIGMA VARIABLES ARCHITECTURE (STAGE 6) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>07 &amp; 08 • INTERACTIVE PROTOTYPE &amp; 55 FIGMA VARIABLES</span>
+        <span class="speaker-pill">Speaker: Ydyrys Yertis (2 min — LIVE FIGMA DEMO)</span>
+      </div>
+      <div>
+        <h2 class="h-title">55 Figma Variables Across <span>4 Structured Collections</span></h2>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="box box-volt">
+            <div style="font-size:16pt; font-weight:800; color:var(--volt);">18</div>
+            <strong style="font-size:9.5pt;">Primitives</strong>
+            <div style="font-size:8pt; color:var(--muted); margin-top:3px;">Raw palette + Dark/Light ink contrast pairs (red-ink, green-ink).</div>
+          </div>
+          <div class="box box-sky">
+            <div style="font-size:16pt; font-weight:800; color:var(--sky);">17</div>
+            <strong style="font-size:9.5pt;">Semantic (2 Modes)</strong>
+            <div style="font-size:8pt; color:var(--muted); margin-top:3px;"><code>Dark</code> &amp; <code>Light</code> mode columns for 1-click theme switching.</div>
+          </div>
+          <div class="box box-green">
+            <div style="font-size:16pt; font-weight:800; color:var(--emerald);">14</div>
+            <strong style="font-size:9.5pt;">AppState</strong>
+            <div style="font-size:8pt; color:var(--muted); margin-top:3px;"><code>total_kcal</code>, <code>total_protein</code>, <code>total_price</code>, <code>cart_qty</code>, <code>is_logged_in</code>, <code>order_status</code>.</div>
+          </div>
+          <div class="box box-amber">
+            <div style="font-size:16pt; font-weight:800; color:var(--amber);">6</div>
+            <strong style="font-size:9.5pt;">Prototype UI</strong>
+            <div style="font-size:8pt; color:var(--muted); margin-top:3px;"><code>start_button_visible</code>, <code>blending_button_visible</code>, <code>payment_error_visible</code>.</div>
+          </div>
+        </div>
+        <div class="box">
+          <h3 style="font-size:10.5pt; color:var(--volt); margin-bottom:6px;">▶ Live Prototype Demo Script (Executed Live in Figma)</h3>
+          <div class="grid-2" style="font-size:8.8pt;">
+            <div>
+              1. Start at <code>01_Landing_Guest</code> &rarr; open <code>05_Custom_Shake_Builder</code>.<br/>
+              2. Tap <strong>+Half Banana</strong> &rarr; watch <code>total_kcal</code> jump 210 &rarr; 265 &amp; <code>total_price</code> +250 ₸.<br/>
+              3. Tap <strong>Pre-Workout 200mg</strong> &rarr; triggers <strong>Caffeine Warning Modal</strong>.
+            </div>
+            <div>
+              4. Tap <strong>Add to Cart</strong> &rarr; Conditional <code>IF is_logged_in == false</code> routes to Auth.<br/>
+              5. Sign in &rarr; Cart stepper &rarr; Checkout &rarr; Tap <strong>Start Blending</strong> on <code>#B-24</code>.<br/>
+              6. Toggle <strong>Dark / Light Mode</strong> in Profile &amp; inspect <strong>Barista POS</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 6: Live Figma Variables &amp; Conditional Prototype</span>
+        <span>Slide <strong>08</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: DESIGN-TO-CODE IMPLEMENTATION (STAGE 7) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>09 • DESIGN-TO-CODE IMPLEMENTATION</span>
+        <span class="speaker-pill">Speaker: Irgimbayev Adi (2 min — LIVE CODE DEMO)</span>
+      </div>
+      <div>
+        <h2 class="h-title">1:1 Coded Web App: <span>HTML5, Semantic CSS Tokens &amp; JS Engine</span></h2>
+        <div class="grid-2">
+          <div class="box box-volt">
+            <h3 style="font-size:11pt; color:var(--volt); margin-bottom:8px;">Architecture &amp; 1:1 Figma Fidelity</h3>
+            <ul class="list">
+              <li><strong><code>styles.css</code>:</strong> Exact mirror of Figma's <code>Primitives</code> and <code>Semantic</code> tokens using CSS Custom Properties (<code>:root</code> + <code>[data-theme="light"]</code>).</li>
+              <li><strong><code>app.js</code>:</strong> Reactive <code>AppState</code> store mirroring all 14 Figma variables + real-time synchronization between Member Builder and Barista POS.</li>
+              <li><strong>Live Variables Inspector:</strong> Built-in developer drawer displays every variable updating live next to the phone viewport.</li>
+            </ul>
+          </div>
+          <div class="box box-sky">
+            <h3 style="font-size:11pt; color:var(--sky); margin-bottom:8px;">Live Demo Highlights &amp; Links</h3>
+            <ul class="list">
+              <li><strong>Cross-Role Sync:</strong> Toggle <em>Almond Milk OFF</em> in Barista POS &rarr; immediately locks Almond Milk in Member's Shake Builder!</li>
+              <li><strong>All Controls Live:</strong> Clickable Timing radios, Kaspi/Apple Pay/Club Deposit, OTP error simulation &amp; Payment error simulation.</li>
+              <li><strong>GitHub Source Repo:</strong> <span class="mono">github.com/adiirgimbayevv/UX-UI_final</span></li>
+              <li><strong>Live Deployed App:</strong> <span class="mono">adiirgimbayevv.github.io/UX-UI_final/</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Deliverable 7: Working Coded Implementation + GitHub Pages Live Link</span>
+        <span>Slide <strong>09</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CONCLUSION, AI ACKNOWLEDGMENT & FUTURE ROADMAP -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>10 • CONCLUSION, CHALLENGES &amp; FUTURE IMPROVEMENTS</span>
+        <span class="speaker-pill">Speakers: Adi &amp; Yertis (1 min)</span>
+      </div>
+      <div>
+        <h2 class="h-title">Conclusion, <span>Future Roadmap</span> &amp; Tools Acknowledgment</h2>
+        <div class="grid-3">
+          <div class="box box-red">
+            <h3 style="font-size:10.5pt; color:var(--coral); margin-bottom:6px;">Challenges Solved</h3>
+            <ul class="list">
+              <li>Maintaining WCAG AA contrast (4.5:1) when switching electric volt <code>#CCFF00</code> into Light Mode (solved with dark-ink semantic aliases).</li>
+              <li>Keeping variable state synced across Guest &rarr; Auth &rarr; Cart without resetting <code>total_price</code>.</li>
+            </ul>
+          </div>
+          <div class="box box-green">
+            <h3 style="font-size:10.5pt; color:var(--emerald); margin-bottom:6px;">Next Version Roadmap (v2.0)</h3>
+            <ul class="list">
+              <li>1-tap macro export to <strong>Apple Health / FatSecret / Yazio</strong>.</li>
+              <li><strong>Tri-lingual String Modes (EN / RU / KZ)</strong> in Figma &amp; production.</li>
+              <li>Real Kaspi Pay API &amp; gym turnstile geo-fence reminder 50 min after check-in.</li>
+            </ul>
+          </div>
+          <div class="box box-sky">
+            <h3 style="font-size:10.5pt; color:var(--sky); margin-bottom:6px;">Resources &amp; AI Acknowledgment</h3>
+            <ul class="list">
+              <li><strong>Design Platform:</strong> Figma (Local Variables, Auto Layout, Variants, Figma AI assistant for rapid UI exploration).</li>
+              <li><strong>Frontend &amp; Docs:</strong> VS Code, Antigravity AI assistant, Google Fonts (Plus Jakarta Sans &amp; Inter), GitHub Pages.</li>
+              <li>All UX decisions, variable logic, and code verified by both team members.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>Thank You! Questions &amp; Live Demo • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Slide <strong>10</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: ORAL DEFENSE Q&A CHEAT SHEET (QUESTIONS 1–7) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>APPENDIX A • ORAL DEFENSE Q&amp;A PREP (QUESTIONS 1 – 7)</span>
+        <span class="speaker-pill">5-Min Q&amp;A Cheat Sheet</span>
+      </div>
+      <div>
+        <h2 class="h-title" style="font-size:17pt; margin-bottom:8px;">Prepared Answers to Official Defense Questions (Part 1)</h2>
+        <table>
+          <thead><tr><th style="width:32%;">Defense Question (Section 7)</th><th style="width:68%;">Crisp, High-Scoring Answer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>1. What problem does your product solve?</strong></td><td>Eliminates 8–15 min peak-hour queues at gym shake bars, removes guesswork around exact Kcal/Protein/Carbs/Fats during customization, prevents lactose mix-ups, and stops pre-ordered shakes from separating before shower exit.</td></tr>
+            <tr><td><strong>2. Who are your target users?</strong></td><td>Urban gym members aged 19–38 in Kazakhstan (Invictus, World Class, 1Fit): 55% time-strapped lifters, 30% strict macro-trackers, and 15% lactose-intolerant athletes + fitness bar baristas.</td></tr>
+            <tr><td><strong>3. What is the purpose of your JTBD analysis?</strong></td><td>To move beyond demographics and uncover the <em>functional</em> (exact macros, zero wait), <em>emotional</em> (dietary control, no queue anxiety), and <em>social</em> jobs that directly drove every feature and Figma variable.</td></tr>
+            <tr><td><strong>4. What are the main user roles?</strong></td><td>Three distinct roles: <strong>Guest User</strong> (explores menu &amp; hits Auth gate), <strong>Registered Club Member</strong> (full builder, cart, pickup pass), and <strong>Barista / Admin</strong> (POS queue &amp; live stock toggles).</td></tr>
+            <tr><td><strong>5. Why separate User Flows for each role?</strong></td><td>Each role has different entry points, permissions, and error paths (e.g., Guest Auth Gate vs. Member Caffeine Warning vs. Barista Out-of-Stock substitution); merging them would hide critical system handoffs.</td></tr>
+            <tr><td><strong>6. How did you develop your UI Kit?</strong></td><td>Built bottom-up: 18 Primitive tokens &rarr; 17 Semantic tokens (Dark/Light modes) &rarr; Typography &amp; Grid rules &rarr; 9 reusable Component Sets with Auto Layout, Variants, and all 5 required states.</td></tr>
+            <tr><td><strong>7. Why this color palette &amp; typography?</strong></td><td>Obsidian Dark Mode (<code>#0F1115</code>) reduces glare in gym lighting; Electric Volt (<code>#CCFF00</code>) gives 14.8:1 AAA CTA contrast; Emerald/Sky/Amber color-code Protein/Carbs/Fats; Plus Jakarta Sans uses <code>tabular-nums</code> so live numbers never jitter.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot">
+        <span>MacroBar Oral Defense Prep • Questions 1–7</span>
+        <span>Slide <strong>11</strong> / 12</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: ORAL DEFENSE Q&A CHEAT SHEET (QUESTIONS 8–13) -->
+    <section class="slide">
+      <div class="slide-top">
+        <span>APPENDIX B • ORAL DEFENSE Q&amp;A PREP (QUESTIONS 8 – 13)</span>
+        <span class="speaker-pill">5-Min Q&amp;A Cheat Sheet</span>
+      </div>
+      <div>
+        <h2 class="h-title" style="font-size:17pt; margin-bottom:8px;">Prepared Answers to Official Defense Questions (Part 2)</h2>
+        <table>
+          <thead><tr><th style="width:32%;">Defense Question (Section 7)</th><th style="width:68%;">Crisp, High-Scoring Answer</th></tr></thead>
+          <tbody>
+            <tr><td><strong>8. How did you use Components, Variants &amp; Auto Layout?</strong></td><td>Every interactive element (Buttons, Inputs, Cards, Modals, Bottom Nav) is a Component Set with Variants (Default/Hover/Active/Disabled/Error) and Auto Layout (<code>Fill / Hug</code>) so RU/KZ text expansion and 48px touch targets stay unbroken.</td></tr>
+            <tr><td><strong>9. What are Figma Variables &amp; how did you use them?</strong></td><td>Variables store reusable design tokens and runtime prototype state. We created 55 variables across 4 collections: <code>Primitives (18)</code>, <code>Semantic (17, Dark/Light modes)</code>, <code>AppState (14)</code>, and <code>Prototype UI (6)</code>.</td></tr>
+            <tr><td><strong>10. How does your interactive prototype work?</strong></td><td>Uses <code>Set Variable</code> and <code>Conditional (If/Else)</code> actions: toggling boosters recalculates Kcal/Price live, Checkout checks <code>is_logged_in</code>, Caffeine triggers a safety overlay, and Profile toggles Dark/Light mode in 1 click.</td></tr>
+            <tr><td><strong>11. How did you convert Figma design into code?</strong></td><td>Translated Figma's Primitives &amp; Semantic modes 1:1 into CSS Custom Properties (<code>styles.css</code>), mirrored all 14 <code>AppState</code> variables in a reactive JavaScript state object (<code>app.js</code>), and deployed live via GitHub Pages.</td></tr>
+            <tr><td><strong>12. What challenges did you face?</strong></td><td>Ensuring readable WCAG AA contrast in Light Mode (solved with dark-ink semantic aliases) and keeping <code>total_price</code> &amp; <code>cart_qty</code> initialized properly across Guest-to-Member checkout transitions.</td></tr>
+            <tr><td><strong>13. What would you improve in v2.0?</strong></td><td>Add Apple Health / FatSecret auto-logging, tri-lingual String Variable Modes (EN/RU/KZ), real Kaspi Pay API integration, and a post-workout geo-fence reminder 50 minutes after gym check-in.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot">
+        <span>MacroBar Oral Defense Prep • Questions 8–13</span>
+        <span>Slide <strong>12</strong> / 12</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
