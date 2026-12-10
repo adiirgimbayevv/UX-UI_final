@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>03_User_Flows_MacroBar — Final Project Stage 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0F1115;
+      --bg-card: #181B22;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --volt: #CCFF00;
+      --emerald: #10B981;
+      --sky: #38BDF8;
+      --amber: #F59E0B;
+      --coral: #EF4444;
+      --purple: #A78BFA;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #CBD5E1;
+      color: var(--text);
+      font-size: 9pt;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-dark);
+      color: white;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 9999;
+      border-bottom: 2px solid var(--volt);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .toolbar-badge {
+      background: var(--volt);
+      color: var(--bg-dark);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+    }
+    .btn-print {
+      background: var(--volt);
+      color: var(--bg-dark);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .doc-wrapper {
+      padding: 60px 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* A4 LANDSCAPE for crystal-clear wide User Flow diagrams */
+    .page {
+      width: 297mm;
+      height: 210mm;
+      background: var(--surface);
+      padding: 10mm 12mm 9mm 12mm;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    @page { size: A4 landscape; margin: 0; }
+    @media print {
+      body { background: none; }
+      .toolbar { display: none !important; }
+      .doc-wrapper { padding: 0; gap: 0; }
+      .page { box-shadow: none; }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 5px;
+      margin-bottom: 8px;
+      font-size: 7.8pt;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .page-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: var(--muted);
+    }
+
+    .role-banner {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 10px;
+      padding: 10px 16px;
+      border-left: 6px solid var(--volt);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .role-banner h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: white;
+    }
+    .role-banner h1 span { color: var(--volt); }
+    .role-sub { font-size: 8.2pt; color: #CBD5E1; margin-top: 2px; }
+
+    /* Flowchart Legend Strip */
+    .legend {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 7.5pt;
+      font-weight: 600;
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.08);
+      padding: 3px 8px;
+      border-radius: 5px;
+      color: #E2E8F0;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .diagram-canvas {
+      background: #0B0D11;
+      background-image: radial-gradient(#1E293B 1px, transparent 1px);
+      background-size: 18px 18px;
+      border-radius: 12px;
+      border: 1.5px solid #1E293B;
+      padding: 8px 10px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .notes-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .note-box {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 7.7pt;
+      line-height: 1.35;
+    }
+    .note-box strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--bg-dark);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    svg text {
+      font-family: 'Inter', -apple-system, sans-serif;
+    }
+    svg text.title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+    }
+    svg text.mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+      <span class="toolbar-badge">FINAL PROJECT • STAGE 3 (10 PTS)</span>
+      <span><strong>03_User_Flows_MacroBar.pdf</strong> (3 Separate Role Flows • A4 Landscape) • Team: Irgimbayev Adi &amp; Ydyrys Yertis</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Save as PDF (Landscape)</button>
+  </div>
+
+  <div class="doc-wrapper">
+
+    <!-- ==================== PAGE 1: ROLE 1 — GUEST USER ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 3: USER FLOW FOR EACH USER ROLE (1 OF 3)</span>
+          <span>ROLE 1: GUEST USER (UNREGISTERED VISITOR)</span>
+        </div>
+
+        <div class="role-banner">
+          <div>
+            <h1>User Flow 1: <span>Guest User</span> — Menu Exploration &amp; Checkout Registration Gate</h1>
+            <div class="role-sub">Goal: Explore MacroBar offerings, verify macros/allergens, customize a shake, and convert into a Registered Member at checkout.</div>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="dot" style="background:#CCFF00; border-radius:99px;"></span>Entry / Endpoint</span>
+            <span class="leg-item"><span class="dot" style="background:#1E293B; border:1.5px solid #94A3B8;"></span>User Action / Page</span>
+            <span class="leg-item"><span class="dot" style="background:#F59E0B; transform:rotate(45deg); width:8px; height:8px;"></span>Decision</span>
+            <span class="leg-item"><span class="dot" style="background:#0284C7;"></span>System Response</span>
+            <span class="leg-item"><span class="dot" style="background:#EF4444;"></span>Error / Alt Path</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-canvas">
+        <svg viewBox="0 0 1120 430" style="width:100%; height:100%;">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+            </marker>
+            <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+            </marker>
+            <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+            </marker>
+            <marker id="arr-sky" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+            </marker>
+          </defs>
+
+          <!-- ROW 1: MAIN HAPPY PATH -->
+          <!-- Entry Point -->
+          <rect x="18" y="65" width="132" height="58" rx="29" fill="#CCFF00"/>
+          <text x="84" y="90" text-anchor="middle" fill="#0F1115" font-size="11.5" class="title">ENTRY POINT</text>
+          <text x="84" y="106" text-anchor="middle" fill="#1E293B" font-size="9.5">Scans QR at Gym Bar</text>
+
+          <line x1="150" y1="94" x2="184" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Page 1: Landing Page -->
+          <rect x="188" y="62" width="142" height="64" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="259" y="84" text-anchor="middle" fill="#FFFFFF" font-size="11" class="title">Landing Page</text>
+          <text x="259" y="100" text-anchor="middle" fill="#94A3B8" font-size="9">Views value prop &amp;</text>
+          <text x="259" y="113" text-anchor="middle" fill="#94A3B8" font-size="9">taps "Explore Menu"</text>
+
+          <line x1="330" y1="94" x2="364" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Page 2: Browse Bar Menu -->
+          <rect x="368" y="62" width="152" height="64" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="444" y="84" text-anchor="middle" fill="#FFFFFF" font-size="11" class="title">Bar Menu (Guest)</text>
+          <text x="444" y="100" text-anchor="middle" fill="#94A3B8" font-size="9">Applies Goal &amp; Lactose</text>
+          <text x="444" y="113" text-anchor="middle" fill="#94A3B8" font-size="9">filters; views Kcal/P/C/F</text>
+
+          <line x1="520" y1="94" x2="554" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Page 3: Preview Customizer -->
+          <rect x="558" y="62" width="156" height="64" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="636" y="84" text-anchor="middle" fill="#FFFFFF" font-size="11" class="title">Test Shake Builder</text>
+          <text x="636" y="100" text-anchor="middle" fill="#94A3B8" font-size="9">Selects Almond Milk +</text>
+          <text x="636" y="113" text-anchor="middle" fill="#94A3B8" font-size="9">ISO100; taps "Add to Cart"</text>
+
+          <line x1="714" y1="94" x2="754" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Decision 1: Is Logged In? -->
+          <polygon points="834,42 912,94 834,146 756,94" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="834" y="90" text-anchor="middle" fill="#FDE68A" font-size="10.5" class="title">is_logged_in</text>
+          <text x="834" y="105" text-anchor="middle" fill="#FDE68A" font-size="9.5">== true?</text>
+
+          <!-- YES Branch (Already has account / edge case) -->
+          <line x1="912" y1="94" x2="964" y2="94" stroke="#10B981" stroke-width="2" marker-end="url(#arr-green)"/>
+          <text x="935" y="86" text-anchor="middle" fill="#10B981" font-size="9.5" font-weight="700">YES</text>
+          <rect x="968" y="65" width="134" height="58" rx="29" fill="#10B981"/>
+          <text x="1035" y="90" text-anchor="middle" fill="#0F1115" font-size="10.5" class="title">MEMBER FLOW</text>
+          <text x="1035" y="106" text-anchor="middle" fill="#064E3B" font-size="9">Proceeds to Checkout</text>
+
+          <!-- NO Branch (Down to System Response) -->
+          <line x1="834" y1="146" x2="834" y2="188" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr-sky)"/>
+          <text x="850" y="170" fill="#38BDF8" font-size="9.5" font-weight="700">NO</text>
+
+          <!-- System Response: Save Draft & Redirect -->
+          <rect x="742" y="192" width="184" height="62" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="834" y="213" text-anchor="middle" fill="#E0F2FE" font-size="10.5" class="title">SYSTEM RESPONSE</text>
+          <text x="834" y="229" text-anchor="middle" fill="#BAE6FD" font-size="9">Saves draft shake in session</text>
+          <text x="834" y="242" text-anchor="middle" fill="#BAE6FD" font-size="9">&amp; opens Sign Up / Login Gate</text>
+
+          <!-- Left to Auth Screen -->
+          <line x1="742" y1="223" x2="670" y2="223" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <!-- Auth Screen -->
+          <rect x="502" y="192" width="164" height="62" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="584" y="213" text-anchor="middle" fill="#FFFFFF" font-size="11" class="title">Sign Up / Login Screen</text>
+          <text x="584" y="229" text-anchor="middle" fill="#94A3B8" font-size="9">Enters KZ phone/email,</text>
+          <text x="584" y="242" text-anchor="middle" fill="#94A3B8" font-size="9">gym club &amp; password</text>
+
+          <!-- Left to Decision 2: Valid Credentials? -->
+          <line x1="502" y1="223" x2="438" y2="223" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr)"/>
+
+          <polygon points="364,175 436,223 364,271 292,223" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="364" y="219" text-anchor="middle" fill="#FDE68A" font-size="10" class="title">Valid Input &amp;</text>
+          <text x="364" y="233" text-anchor="middle" fill="#FDE68A" font-size="10" class="title">OTP Code?</text>
+
+          <!-- NO -> Error State (Down) -->
+          <line x1="364" y1="271" x2="364" y2="322" stroke="#EF4444" stroke-width="2" marker-end="url(#arr-red)"/>
+          <text x="380" y="300" fill="#EF4444" font-size="9.5" font-weight="700">NO</text>
+
+          <rect x="258" y="326" width="212" height="64" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="364" y="347" text-anchor="middle" fill="#FECACA" font-size="10.5" class="title">ERROR STATE: Auth Failed</text>
+          <text x="364" y="363" text-anchor="middle" fill="#FCA5A5" font-size="9">Red input border + inline helper:</text>
+          <text x="364" y="376" text-anchor="middle" fill="#FCA5A5" font-size="9">"Invalid phone or wrong SMS code"</text>
+
+          <!-- Retry loop back to Auth Screen -->
+          <path d="M 470,358 L 584,358 L 584,258" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-red)"/>
+          <text x="530" y="350" text-anchor="middle" fill="#FCA5A5" font-size="8.8">User retries input</text>
+
+          <!-- YES -> System sets variable & Endpoint -->
+          <line x1="292" y1="223" x2="212" y2="223" stroke="#10B981" stroke-width="2" marker-end="url(#arr-green)"/>
+          <text x="255" y="215" text-anchor="middle" fill="#10B981" font-size="9.5" font-weight="700">YES</text>
+
+          <rect x="26" y="192" width="182" height="62" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="117" y="213" text-anchor="middle" fill="#E0F2FE" font-size="10" class="title">SYSTEM RESPONSE</text>
+          <text x="117" y="229" text-anchor="middle" fill="#BAE6FD" font-size="9">Sets is_logged_in = true;</text>
+          <text x="117" y="242" text-anchor="middle" fill="#BAE6FD" font-size="9">restores saved custom shake</text>
+
+          <line x1="117" y1="254" x2="117" y2="322" stroke="#10B981" stroke-width="2" marker-end="url(#arr-green)"/>
+
+          <!-- Success Endpoint -->
+          <rect x="26" y="326" width="182" height="64" rx="32" fill="#10B981"/>
+          <text x="117" y="353" text-anchor="middle" fill="#0F1115" font-size="11" class="title">SUCCESS ENDPOINT</text>
+          <text x="117" y="369" text-anchor="middle" fill="#064E3B" font-size="9">Registered Member at Cart</text>
+
+          <!-- Alternative Abandon Path on Right -->
+          <path d="M 834,254 L 834,358 L 920,358" fill="none" stroke="#94A3B8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          <rect x="924" y="328" width="176" height="60" rx="8" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+          <text x="1012" y="349" text-anchor="middle" fill="#E2E8F0" font-size="10" class="title">ALT: Continue Browsing</text>
+          <text x="1012" y="365" text-anchor="middle" fill="#94A3B8" font-size="8.8">Closes modal &amp; returns to</text>
+          <text x="1012" y="378" text-anchor="middle" fill="#94A3B8" font-size="8.8">read-only Bar Menu</text>
+        </svg>
+      </div>
+
+      <div class="notes-strip">
+        <div class="note-box">
+          <strong>🔑 Key UX Design Decision</strong>
+          Guests are allowed to test the full Custom Shake Builder <em>before</em> creating an account ("try before you sign up"), reducing onboarding drop-off.
+        </div>
+        <div class="note-box">
+          <strong>⚙️ Figma Variable Control (Stage 6)</strong>
+          Boolean variable <code>is_logged_in</code> triggers a conditional interaction: if <code>false</code>, tapping Checkout opens the Sign Up gate; if <code>true</code>, it goes straight to Payment.
+        </div>
+        <div class="note-box">
+          <strong>⚠️ Error Handling Covered</strong>
+          Invalid KZ phone/email or wrong OTP triggers inline red error state (<code>Input: State=Error</code>) without erasing the guest's customized shake draft.
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 3: User Flow Diagrams • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>1</strong> of 3 — Guest User Flow</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: ROLE 2 — REGISTERED CLUB MEMBER ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 3: USER FLOW FOR EACH USER ROLE (2 OF 3)</span>
+          <span>ROLE 2: REGISTERED CLUB MEMBER / ATHLETE (CORE SCENARIO)</span>
+        </div>
+
+        <div class="role-banner">
+          <div>
+            <h1>User Flow 2: <span>Club Member</span> — Custom Shake Builder, Safety Checks &amp; Smart Blending</h1>
+            <div class="role-sub">Goal: Customize a macro-verified post-workout shake, pass dietary/caffeine safety checks, pay cashlessly, and pick it up in &lt;90 sec.</div>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="dot" style="background:#CCFF00; border-radius:99px;"></span>Entry / Endpoint</span>
+            <span class="leg-item"><span class="dot" style="background:#1E293B; border:1.5px solid #94A3B8;"></span>Action / Screen</span>
+            <span class="leg-item"><span class="dot" style="background:#F59E0B; transform:rotate(45deg); width:8px; height:8px;"></span>Decision</span>
+            <span class="leg-item"><span class="dot" style="background:#0284C7;"></span>System Response</span>
+            <span class="leg-item"><span class="dot" style="background:#EF4444;"></span>Warning / Error</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-canvas">
+        <svg viewBox="0 0 1120 430" style="width:100%; height:100%;">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+            </marker>
+            <marker id="arr2-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+            </marker>
+            <marker id="arr2-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+            </marker>
+            <marker id="arr2-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+            </marker>
+          </defs>
+
+          <!-- TOP ROW -->
+          <rect x="16" y="42" width="126" height="56" rx="28" fill="#CCFF00"/>
+          <text x="79" y="66" text-anchor="middle" fill="#0F1115" font-size="11" class="title">ENTRY POINT</text>
+          <text x="79" y="81" text-anchor="middle" fill="#1E293B" font-size="8.8">Finishes last set</text>
+
+          <line x1="142" y1="70" x2="170" y2="70" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <rect x="174" y="40" width="142" height="60" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="245" y="61" text-anchor="middle" fill="#FFF" font-size="10.5" class="title">Home Dashboard</text>
+          <text x="245" y="76" text-anchor="middle" fill="#94A3B8" font-size="8.8">Active Gym Branch +</text>
+          <text x="245" y="89" text-anchor="middle" fill="#94A3B8" font-size="8.8">Lactose-Free Lock ON</text>
+
+          <line x1="316" y1="70" x2="348" y2="70" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <!-- Decision 1: Saved Stack or Custom? -->
+          <polygon points="424,24 498,70 424,116 350,70" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="424" y="66" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">Repeat Saved</text>
+          <text x="424" y="80" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">or Build New?</text>
+
+          <!-- Build New -> Custom Shake Builder -->
+          <line x1="498" y1="70" x2="544" y2="70" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr2)"/>
+          <text x="520" y="62" text-anchor="middle" fill="#CBD5E1" font-size="8.5" font-weight="700">NEW</text>
+
+          <rect x="548" y="38" width="166" height="64" rx="8" fill="#181B22" stroke="#CCFF00" stroke-width="1.8"/>
+          <text x="631" y="59" text-anchor="middle" fill="#CCFF00" font-size="10.5" class="title">Custom Shake Builder</text>
+          <text x="631" y="74" text-anchor="middle" fill="#E2E8F0" font-size="8.8">Picks Base, ISO100 Scoops,</text>
+          <text x="631" y="87" text-anchor="middle" fill="#E2E8F0" font-size="8.8">+5g Creatine / Boosters</text>
+
+          <!-- System Live Recalc -->
+          <line x1="714" y1="70" x2="748" y2="70" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr2-s)"/>
+
+          <rect x="752" y="38" width="160" height="64" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="832" y="58" text-anchor="middle" fill="#E0F2FE" font-size="10" class="title">LIVE MACRO ENGINE</text>
+          <text x="832" y="74" text-anchor="middle" fill="#BAE6FD" font-size="8.6">Updates total_kcal, protein,</text>
+          <text x="832" y="87" text-anchor="middle" fill="#BAE6FD" font-size="8.6">carbs, fat &amp; price (&lt;100ms)</text>
+
+          <!-- Down to Decision 2: Safety Check -->
+          <line x1="832" y1="102" x2="832" y2="142" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <polygon points="832,145 922,193 832,241 742,193" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="832" y="188" text-anchor="middle" fill="#FDE68A" font-size="9.5" class="title">Caffeine &gt;150mg</text>
+          <text x="832" y="202" text-anchor="middle" fill="#FDE68A" font-size="9.2">after 18:00?</text>
+
+          <!-- YES -> Warning Modal on Right -->
+          <line x1="922" y1="193" x2="958" y2="193" stroke="#EF4444" stroke-width="2" marker-end="url(#arr2-r)"/>
+          <text x="938" y="185" text-anchor="middle" fill="#EF4444" font-size="9" font-weight="700">YES</text>
+
+          <rect x="962" y="160" width="142" height="66" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="1033" y="180" text-anchor="middle" fill="#FECACA" font-size="10" class="title">SAFETY MODAL</text>
+          <text x="1033" y="195" text-anchor="middle" fill="#FCA5A5" font-size="8.4">Sleep risk warning:</text>
+          <text x="1033" y="208" text-anchor="middle" fill="#FCA5A5" font-size="8.4">"Swap to Creatine?"</text>
+
+          <!-- Loop back from Modal -->
+          <path d="M 1033,160 L 1033,124 L 631,124 L 631,106" fill="none" stroke="#EF4444" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr2-r)"/>
+
+          <!-- SAVED STACK Shortcut (Down from Decision 1 straight to Cart) -->
+          <path d="M 424,116 L 424,193 L 544,193" fill="none" stroke="#10B981" stroke-width="2" marker-end="url(#arr2-g)"/>
+          <text x="454" y="158" fill="#10B981" font-size="8.8" font-weight="700">SAVED (1-Tap)</text>
+
+          <!-- NO from Safety Check -> Left to Cart & Timing -->
+          <line x1="742" y1="193" x2="704" y2="193" stroke="#10B981" stroke-width="2" marker-end="url(#arr2-g)"/>
+          <text x="723" y="185" text-anchor="middle" fill="#10B981" font-size="9" font-weight="700">SAFE</text>
+
+          <!-- Cart & Smart Pickup Timing -->
+          <rect x="548" y="161" width="152" height="64" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="624" y="181" text-anchor="middle" fill="#FFF" font-size="10.5" class="title">Cart &amp; Smart Timing</text>
+          <text x="624" y="196" text-anchor="middle" fill="#94A3B8" font-size="8.6">Selects "Hold Until I Tap"</text>
+          <text x="624" y="209" text-anchor="middle" fill="#94A3B8" font-size="8.6">&amp; Kaspi QR / Apple Pay</text>
+
+          <!-- Down to Payment Decision -->
+          <line x1="624" y1="225" x2="624" y2="262" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr2)"/>
+
+          <polygon points="624,265 696,308 624,351 552,308" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="624" y="304" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">Payment</text>
+          <text x="624" y="318" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">Approved?</text>
+
+          <!-- NO -> Payment Error -->
+          <line x1="696" y1="308" x2="758" y2="308" stroke="#EF4444" stroke-width="2" marker-end="url(#arr2-r)"/>
+          <text x="725" y="300" text-anchor="middle" fill="#EF4444" font-size="9" font-weight="700">NO</text>
+
+          <rect x="762" y="278" width="176" height="60" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="850" y="298" text-anchor="middle" fill="#FECACA" font-size="10" class="title">ERROR: Payment Failed</text>
+          <text x="850" y="313" text-anchor="middle" fill="#FCA5A5" font-size="8.6">Prompts switch to Club</text>
+          <text x="850" y="326" text-anchor="middle" fill="#FCA5A5" font-size="8.6">Deposit or Retry Kaspi QR</text>
+
+          <!-- YES -> Pickup Pass (#B-24) -->
+          <line x1="552" y1="308" x2="496" y2="308" stroke="#10B981" stroke-width="2" marker-end="url(#arr2-g)"/>
+          <text x="524" y="300" text-anchor="middle" fill="#10B981" font-size="9" font-weight="700">YES</text>
+
+          <rect x="342" y="276" width="150" height="64" rx="8" fill="#181B22" stroke="#CCFF00" stroke-width="1.8"/>
+          <text x="417" y="296" text-anchor="middle" fill="#CCFF00" font-size="10.5" class="title">Pickup Pass #B-24</text>
+          <text x="417" y="311" text-anchor="middle" fill="#E2E8F0" font-size="8.6">Status: On Hold. Taps</text>
+          <text x="417" y="324" text-anchor="middle" fill="#E2E8F0" font-size="8.6">"Start Blending" after shower</text>
+
+          <!-- Left to System Dispatch -->
+          <line x1="342" y1="308" x2="294" y2="308" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr2-s)"/>
+
+          <rect x="148" y="276" width="142" height="64" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="219" y="296" text-anchor="middle" fill="#E0F2FE" font-size="9.8" class="title">SYSTEM DISPATCH</text>
+          <text x="219" y="311" text-anchor="middle" fill="#BAE6FD" font-size="8.5">Sends ticket to Barista</text>
+          <text x="219" y="324" text-anchor="middle" fill="#BAE6FD" font-size="8.5">POS; starts 03:45 timer</text>
+
+          <!-- Left to Success Endpoint -->
+          <line x1="148" y1="308" x2="128" y2="308" stroke="#10B981" stroke-width="2" marker-end="url(#arr2-g)"/>
+
+          <rect x="16" y="278" width="108" height="60" rx="30" fill="#10B981"/>
+          <text x="70" y="303" text-anchor="middle" fill="#0F1115" font-size="10" class="title">SUCCESS</text>
+          <text x="70" y="318" text-anchor="middle" fill="#064E3B" font-size="8.3">Grabs Shake</text>
+          <text x="70" y="329" text-anchor="middle" fill="#064E3B" font-size="8.3">in &lt;90 sec</text>
+
+          <!-- Save to History / Profile Footer Arrow -->
+          <path d="M 70,338 L 70,390 L 340,390" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr2)"/>
+          <rect x="344" y="370" width="320" height="38" rx="6" fill="#1E293B" stroke="#334155" stroke-width="1.2"/>
+          <text x="504" y="393" text-anchor="middle" fill="#CBD5E1" font-size="9">Post-Order Loop: Logs +39g Protein to Weekly Macro History &amp; offers "Save as Stack"</text>
+        </svg>
+      </div>
+
+      <div class="notes-strip">
+        <div class="note-box">
+          <strong>⚡ Fast Path vs. Custom Path</strong>
+          Returning lifters bypass the 4-step builder via the 1-tap <em>Saved Stack</em> shortcut, completing checkout in under 15 seconds.
+        </div>
+        <div class="note-box">
+          <strong>⚙️ Figma Variables in This Flow</strong>
+          Drives <code>total_kcal</code>, <code>total_protein</code>, <code>total_price</code> (Number), <code>show_caffeine_modal</code> (Boolean), and <code>order_status</code> (String).
+        </div>
+        <div class="note-box">
+          <strong>🛡️ Two Guardrails Built In</strong>
+          Protects users against both accidental late-night caffeine (&gt;150mg after 18:00) and failed Kaspi QR transactions with instant retry fallback.
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 3: User Flow Diagrams • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>2</strong> of 3 — Registered Club Member Flow</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: ROLE 3 — BARISTA / GYM BAR ADMIN ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 3: USER FLOW FOR EACH USER ROLE (3 OF 3)</span>
+          <span>ROLE 3: BARISTA / GYM BAR ADMINISTRATOR</span>
+        </div>
+
+        <div class="role-banner" style="border-left-color: #38BDF8;">
+          <div>
+            <h1>User Flow 3: <span style="color:#38BDF8;">Barista / Admin</span> — Live Queue Fulfillment &amp; Stock Control</h1>
+            <div class="role-sub">Goal: Fulfill incoming express shake tickets accurately with zero allergen mistakes and manage real-time ingredient stock.</div>
+          </div>
+          <div class="legend">
+            <span class="leg-item"><span class="dot" style="background:#38BDF8; border-radius:99px;"></span>Entry / Endpoint</span>
+            <span class="leg-item"><span class="dot" style="background:#1E293B; border:1.5px solid #94A3B8;"></span>Staff Action / Screen</span>
+            <span class="leg-item"><span class="dot" style="background:#F59E0B; transform:rotate(45deg); width:8px; height:8px;"></span>Decision</span>
+            <span class="leg-item"><span class="dot" style="background:#0284C7;"></span>System Sync</span>
+            <span class="leg-item"><span class="dot" style="background:#EF4444;"></span>Out-of-Stock Path</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="diagram-canvas">
+        <svg viewBox="0 0 1120 430" style="width:100%; height:100%;">
+          <defs>
+            <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8"/>
+            </marker>
+            <marker id="arr3-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10B981"/>
+            </marker>
+            <marker id="arr3-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#EF4444"/>
+            </marker>
+            <marker id="arr3-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+            </marker>
+          </defs>
+
+          <!-- Entry -->
+          <rect x="18" y="65" width="132" height="58" rx="29" fill="#38BDF8"/>
+          <text x="84" y="90" text-anchor="middle" fill="#0F1115" font-size="11" class="title">ENTRY POINT</text>
+          <text x="84" y="106" text-anchor="middle" fill="#0C4A6E" font-size="9">Barista POS Login</text>
+
+          <line x1="150" y1="94" x2="184" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr3)"/>
+
+          <!-- Admin Queue Dashboard -->
+          <rect x="188" y="62" width="160" height="64" rx="8" fill="#181B22" stroke="#38BDF8" stroke-width="1.8"/>
+          <text x="268" y="83" text-anchor="middle" fill="#38BDF8" font-size="10.8" class="title">Barista Queue Board</text>
+          <text x="268" y="99" text-anchor="middle" fill="#CBD5E1" font-size="8.8">Receives Ticket #B-24</text>
+          <text x="268" y="112" text-anchor="middle" fill="#10B981" font-size="8.5">Tag: ✓ 0g Lactose Verified</text>
+
+          <line x1="348" y1="94" x2="384" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr3)"/>
+
+          <!-- Decision 1: Order Status Hold or Blend Now? -->
+          <polygon points="462,42 538,94 462,146 386,94" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="462" y="90" text-anchor="middle" fill="#FDE68A" font-size="10" class="title">Status =</text>
+          <text x="462" y="105" text-anchor="middle" fill="#FDE68A" font-size="10" class="title">"Blend Now"?</text>
+
+          <!-- NO -> Wait in Hold Column -->
+          <line x1="462" y1="146" x2="462" y2="206" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr3)"/>
+          <text x="486" y="180" fill="#94A3B8" font-size="9" font-weight="700">ON HOLD</text>
+
+          <rect x="372" y="210" width="180" height="64" rx="8" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/>
+          <text x="462" y="231" text-anchor="middle" fill="#E2E8F0" font-size="10.2" class="title">Hold Queue Column</text>
+          <text x="462" y="247" text-anchor="middle" fill="#94A3B8" font-size="8.8">Waits until member taps</text>
+          <text x="462" y="260" text-anchor="middle" fill="#94A3B8" font-size="8.8">"Start Blending" on phone</text>
+
+          <!-- System Chime Moves it to Active -->
+          <path d="M 552,242 L 642,242 L 642,148" fill="none" stroke="#38BDF8" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr3-s)"/>
+          <text x="612" y="234" text-anchor="middle" fill="#38BDF8" font-size="8.5" font-weight="700">Trigger Received!</text>
+
+          <!-- YES -> Decision 2: Ingredients in Stock? -->
+          <line x1="538" y1="94" x2="564" y2="94" stroke="#10B981" stroke-width="2" marker-end="url(#arr3-g)"/>
+          <text x="550" y="85" text-anchor="middle" fill="#10B981" font-size="8.8" font-weight="700">YES</text>
+
+          <polygon points="642,42 718,94 642,146 566,94" fill="#1E293B" stroke="#F59E0B" stroke-width="2"/>
+          <text x="642" y="90" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">All Ingredients</text>
+          <text x="642" y="105" text-anchor="middle" fill="#FDE68A" font-size="9.8" class="title">In Stock?</text>
+
+          <!-- NO -> Out of Stock Handling (Down-Right) -->
+          <path d="M 642,146 L 642,200 L 748,200 L 748,214" fill="none" stroke="#EF4444" stroke-width="2" marker-end="url(#arr3-r)"/>
+          <text x="702" y="192" text-anchor="middle" fill="#EF4444" font-size="9" font-weight="700">NO (DEPLETED)</text>
+
+          <rect x="652" y="218" width="194" height="66" rx="8" fill="#450A0A" stroke="#EF4444" stroke-width="1.5"/>
+          <text x="749" y="239" text-anchor="middle" fill="#FECACA" font-size="10" class="title">ALT: Toggle Out-of-Stock</text>
+          <text x="749" y="255" text-anchor="middle" fill="#FCA5A5" font-size="8.6">Switches Almond Milk OFF in</text>
+          <text x="749" y="268" text-anchor="middle" fill="#FCA5A5" font-size="8.6">Inventory Tab &rarr; disables in App</text>
+
+          <line x1="846" y1="251" x2="898" y2="251" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr3-s)"/>
+
+          <rect x="902" y="218" width="196" height="66" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="1000" y="239" text-anchor="middle" fill="#E0F2FE" font-size="9.8" class="title">SYSTEM AUTO-SUBSTITUTE</text>
+          <text x="1000" y="255" text-anchor="middle" fill="#BAE6FD" font-size="8.5">Sends 1-tap swap prompt to</text>
+          <text x="1000" y="268" text-anchor="middle" fill="#BAE6FD" font-size="8.5">Member (Oat Milk or Refund)</text>
+
+          <!-- YES -> Blend Exact Dosages -->
+          <line x1="718" y1="94" x2="758" y2="94" stroke="#10B981" stroke-width="2" marker-end="url(#arr3-g)"/>
+          <text x="738" y="85" text-anchor="middle" fill="#10B981" font-size="9" font-weight="700">YES</text>
+
+          <rect x="762" y="62" width="156" height="64" rx="8" fill="#181B22" stroke="#64748B" stroke-width="1.5"/>
+          <text x="840" y="82" text-anchor="middle" fill="#FFF" font-size="10.5" class="title">Blend &amp; Print Label</text>
+          <text x="840" y="98" text-anchor="middle" fill="#94A3B8" font-size="8.6">1.5x ISO100 + 5g Creatine,</text>
+          <text x="840" y="111" text-anchor="middle" fill="#94A3B8" font-size="8.6">places on Shelf #B-24</text>
+
+          <line x1="918" y1="94" x2="954" y2="94" stroke="#94A3B8" stroke-width="2" marker-end="url(#arr3)"/>
+
+          <!-- Tap Mark Ready -->
+          <rect x="958" y="62" width="144" height="64" rx="8" fill="#181B22" stroke="#10B981" stroke-width="1.8"/>
+          <text x="1030" y="83" text-anchor="middle" fill="#10B981" font-size="10.5" class="title">Tap "Mark Ready"</text>
+          <text x="1030" y="99" text-anchor="middle" fill="#CBD5E1" font-size="8.6">Updates ticket status</text>
+          <text x="1030" y="112" text-anchor="middle" fill="#CBD5E1" font-size="8.6">to Ready for Pickup</text>
+
+          <!-- Down to System Push + Endpoint -->
+          <path d="M 1030,126 L 1030,174 L 1106,174 L 1106,348 L 892,348" fill="none" stroke="#38BDF8" stroke-width="2" marker-end="url(#arr3-s)"/>
+
+          <rect x="668" y="318" width="220" height="60" rx="8" fill="#0C4A6E" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="5 3"/>
+          <text x="778" y="339" text-anchor="middle" fill="#E0F2FE" font-size="10" class="title">SYSTEM NOTIFICATION</text>
+          <text x="778" y="355" text-anchor="middle" fill="#BAE6FD" font-size="8.6">Sends push to Member: "Shake #B-24</text>
+          <text x="778" y="368" text-anchor="middle" fill="#BAE6FD" font-size="8.6">is cold &amp; ready at Express Shelf!"</text>
+
+          <line x1="668" y1="348" x2="594" y2="348" stroke="#10B981" stroke-width="2" marker-end="url(#arr3-g)"/>
+
+          <!-- Success Endpoint -->
+          <rect x="380" y="318" width="210" height="60" rx="30" fill="#10B981"/>
+          <text x="485" y="344" text-anchor="middle" fill="#0F1115" font-size="11" class="title">SUCCESS ENDPOINT</text>
+          <text x="485" y="360" text-anchor="middle" fill="#064E3B" font-size="9">Zero-Queue Handover &amp; KPI Logged</text>
+
+          <!-- Inventory Direct Link from Dashboard -->
+          <path d="M 268,126 L 268,348 L 30,348" fill="none" stroke="#64748B" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <rect x="26" y="318" width="320" height="60" rx="8" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+          <text x="186" y="340" text-anchor="middle" fill="#E2E8F0" font-size="10" class="title">Proactive Inventory Sync Panel</text>
+          <text x="186" y="356" text-anchor="middle" fill="#94A3B8" font-size="8.6">Barista can toggle any flavor/milk stock anytime;</text>
+          <text x="186" y="369" text-anchor="middle" fill="#94A3B8" font-size="8.6">immediately grays out unavailable modifiers for all guests.</text>
+        </svg>
+      </div>
+
+      <div class="notes-strip">
+        <div class="note-box">
+          <strong>📊 Why a Separate Barista Flow Matters</strong>
+          A two-sided service fails if bar staff can't prioritize active <em>Blend Now</em> orders over <em>On Hold</em> pre-orders during rush hour.
+        </div>
+        <div class="note-box">
+          <strong>🛡️ Allergen Visibility on POS</strong>
+          Digital tickets lock exact scoop dosages and highlight <code>✓ 0g Lactose</code> in emerald green, cutting remake waste by 90%.
+        </div>
+        <div class="note-box">
+          <strong>🔄 Real-Time Stock Sync</strong>
+          Toggling <code>is_almond_in_stock = false</code> in the Admin Panel updates the Member's Shake Customizer instantly.
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 3: User Flow Diagrams • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>3</strong> of 3 — Barista / Admin Flow</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

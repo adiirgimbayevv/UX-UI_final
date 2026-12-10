@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01_Technical_Specification_MacroBar — Final Project Stage 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0F1115;
+      --bg-card: #181B22;
+      --surface: #FFFFFF;
+      --bg-light: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --volt: #CCFF00;
+      --volt-dark: #65A30D;
+      --emerald: #10B981;
+      --emerald-bg: #D1FAE5;
+      --sky: #0284C7;
+      --sky-bg: #E0F2FE;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --coral: #E11D48;
+      --coral-bg: #FFE4E6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #CBD5E1;
+      color: var(--text);
+      font-size: 9.3pt;
+      line-height: 1.45;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-dark);
+      color: white;
+      padding: 11px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 9999;
+      border-bottom: 2px solid var(--volt);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .toolbar-badge {
+      background: var(--volt);
+      color: var(--bg-dark);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+    }
+    .btn-print {
+      background: var(--volt);
+      color: var(--bg-dark);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .doc-wrapper {
+      padding: 64px 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background: var(--surface);
+      padding: 13mm 15mm 11mm 15mm;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: none; }
+      .toolbar { display: none !important; }
+      .doc-wrapper { padding: 0; gap: 0; }
+      .page { box-shadow: none; }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      font-size: 7.8pt;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .page-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: var(--muted);
+    }
+
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--bg-dark); }
+
+    .hero {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 12px;
+      padding: 18px 22px;
+      border-left: 6px solid var(--volt);
+      margin-bottom: 14px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(204,255,0,0.14);
+      color: var(--volt);
+      border: 1px solid rgba(204,255,0,0.4);
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .hero h1 { color: white; font-size: 20pt; line-height: 1.15; margin-bottom: 5px; }
+    .hero h1 span { color: var(--volt); }
+    .hero p { color: #CBD5E1; font-size: 8.8pt; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 12px 0 8px;
+    }
+    .sec-num {
+      background: var(--bg-dark);
+      color: var(--volt);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9pt;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .sec-title { font-size: 12.2pt; font-weight: 800; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 7px 9px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 7.7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }
+
+    .card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .card-dark {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .card-dark h4 { color: var(--volt); }
+
+    ul.clean { list-style: none; padding-left: 0; }
+    ul.clean li {
+      position: relative;
+      padding-left: 13px;
+      margin-bottom: 5px;
+      font-size: 8.4pt;
+    }
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--volt-dark);
+      font-weight: 900;
+    }
+
+    .kpi-box {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 8px;
+      padding: 10px 11px;
+      border-top: 3px solid var(--volt);
+    }
+    .kpi-val { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 14pt; font-weight: 800; color: var(--volt); }
+    .kpi-lbl { font-size: 7.9pt; font-weight: 700; margin: 2px 0; }
+    .kpi-sub { font-size: 7.3pt; color: #94A3B8; line-height: 1.3; }
+
+    .req-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 7.6pt;
+      background: #0F172A;
+      color: var(--volt);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 7.2pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .pill-guest { background: #E2E8F0; color: #334155; }
+    .pill-member { background: var(--emerald-bg); color: #065F46; }
+    .pill-admin { background: var(--sky-bg); color: #075985; }
+    .pill-in { background: var(--emerald-bg); color: #065F46; }
+    .pill-out { background: var(--coral-bg); color: #9F1239; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+      <span class="toolbar-badge">FINAL PROJECT • STAGE 1 (10 PTS)</span>
+      <span><strong>01_Technical_Specification_MacroBar.pdf</strong> (4 Clean A4 Pages) • Team: Irgimbayev Adi &amp; Ydyrys Yertis</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Save as PDF (Ctrl + P)</button>
+  </div>
+
+  <div class="doc-wrapper">
+
+    <!-- ==================== PAGE 1: OVERVIEW, PROBLEM STATEMENT & OBJECTIVES ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 1: PROJECT BRIEF &amp; TECHNICAL SPECIFICATION</span>
+          <span>SECTIONS 1 – 3 • OVERVIEW, PROBLEM &amp; OBJECTIVES</span>
+        </div>
+
+        <div class="hero">
+          <div class="hero-tag">UI/UX Design Final Examination • Deliverable 1</div>
+          <h1>Macro<span>Bar</span> — Technical Specification &amp; Project Brief</h1>
+          <p>
+            A Pre-Order, Real-Time Macronutrient Customization, and Smart Bar Queue Management Platform for In-Club Sports Nutrition Shake Bars.
+          </p>
+        </div>
+
+        <!-- Document Control Table -->
+        <table style="margin-bottom: 12px;">
+          <tbody>
+            <tr>
+              <th style="width:18%;">Project Name</th>
+              <td style="width:32%;"><strong>MacroBar</strong> (Web &amp; Mobile Digital Service)</td>
+              <th style="width:18%;">Course / Date</th>
+              <td style="width:32%;">UI/UX Design Final • December 2026</td>
+            </tr>
+            <tr>
+              <th>Team Member 1</th>
+              <td><strong>Irgimbayev Adi</strong> — <em>UX Research, IA, Flows &amp; Frontend Lead</em></td>
+              <th>Team Member 2</th>
+              <td><strong>Ydyrys Yertis</strong> — <em>Design System, UI &amp; Figma Variables Lead</em></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 1. Project Name and Description -->
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title">Project Name and Product Description</h2>
+        </div>
+        <div class="card" style="margin-bottom: 12px; border-left: 4px solid var(--bg-dark);">
+          <p style="font-size: 8.8pt; text-align: justify;">
+            <strong>MacroBar</strong> is a responsive mobile-first web and native application designed for modern fitness clubs (such as Invictus Fitness, World Class, Hero's Journey, and 1Fit partner gyms) that operate in-house sports nutrition and protein smoothie bars. The platform connects gym members directly with the club's shake bar via two synchronized interfaces: a <strong>Member Ordering &amp; Macro-Customization Interface</strong> and a <strong>Barista / Admin Queue Management Dashboard</strong>. Users can filter shakes by training goals and allergens, customize liquid bases, protein powder types, and functional supplement boosters with instant gram-accurate macronutrient and price calculations, and trigger fresh blending 4 minutes before walking past the express pickup counter.
+          </p>
+        </div>
+
+        <!-- 2. Problem Statement -->
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title">Problem Statement</h2>
+        </div>
+        <div class="grid-2" style="margin-bottom: 12px;">
+          <div class="card" style="border-top: 3px solid var(--coral);">
+            <h4 style="font-size: 9pt; color: #9F1239; margin-bottom: 6px;">For Gym Members (End Users)</h4>
+            <ul class="clean">
+              <li><strong>Peak-Hour Bottlenecks:</strong> Between 18:00 and 21:00, members wait <strong>8–15 minutes</strong> in line after workouts; ~30% abandon buying a shake altogether.</li>
+              <li><strong>Zero Nutritional Transparency:</strong> Printed menus omit exact Kcal, Protein, Carbs, Fats, sugar, and protein brands (Whey Concentrate vs. Isolate) when ingredients are swapped.</li>
+              <li><strong>Allergen &amp; Timing Risk:</strong> Verbal orders over noisy blenders cause lactose mix-ups, while pre-ordering 15 minutes early causes protein shakes to separate and warm up.</li>
+            </ul>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--amber);">
+            <h4 style="font-size: 9pt; color: #92400E; margin-bottom: 6px;">For Fitness Bar Operators (Business)</h4>
+            <ul class="clean">
+              <li><strong>Lost Revenue:</strong> Walkaways during rush hours and missed upsells on high-margin boosters (+5g Creatine, Collagen, Almond Milk).</li>
+              <li><strong>Order Confusion &amp; Waste:</strong> Verbal customization leads to remade drinks, wasted isolate powder, and slow cash/terminal checkouts.</li>
+              <li><strong>Out-of-Stock Friction:</strong> Customers wait in line only to learn their preferred flavor or lactose-free milk is unavailable.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 3. Project Purpose and Objectives -->
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title">Project Purpose, Objectives &amp; Measurable KPIs</h2>
+        </div>
+        <div class="grid-4">
+          <div class="kpi-box">
+            <div class="kpi-val">&lt; 90 sec</div>
+            <div class="kpi-lbl">Counter Wait Time</div>
+            <div class="kpi-sub">Down from 11 min peak-hour queue via "Hold Until I Tap".</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">&le; 60 sec</div>
+            <div class="kpi-lbl">Shake Build Flow</div>
+            <div class="kpi-sub">Complete 4-step macro customization &amp; checkout.</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">+22% AOV</div>
+            <div class="kpi-lbl">Higher Bar Revenue</div>
+            <div class="kpi-sub">Grow average check from 2,200 ₸ to 2,700 ₸ via boosters.</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-val">100% AA</div>
+            <div class="kpi-lbl">WCAG &amp; Clarity</div>
+            <div class="kpi-sub">Zero allergen errors; 48px touch targets for fatigued hands.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 1: Technical Specification • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>1</strong> of 4</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: TARGET AUDIENCE, USER ROLES & KEY FEATURES ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 1: PROJECT BRIEF &amp; TECHNICAL SPECIFICATION</span>
+          <span>SECTIONS 4 – 6 • TARGET AUDIENCE, USER ROLES &amp; KEY FEATURES</span>
+        </div>
+
+        <!-- 4. Target Audience -->
+        <div class="sec-head" style="margin-top: 2px;">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title">Target Audience &amp; Context of Use</h2>
+        </div>
+        <div class="grid-3" style="margin-bottom: 14px;">
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">Segment A: Busy Lifters (55%)</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Age 21–35, corporate workers &amp; university students training 3–5×/week before work or after 18:00. Need 3-tap repeat ordering, cashless payment (Kaspi QR / Apple Pay), and zero queue wait.</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">Segment B: Macro Trackers (30%)</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Age 19–32, athletes on strict cutting or bulking plans logging every gram in FatSecret/Yazio. Need real-time Kcal/P/C/F updates and transparent supplement brands.</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">Segment C: Dietary &amp; Staff (15%)</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Lactose-intolerant/vegan members needing strict allergen locks, plus fitness-bar baristas managing high-volume peak-hour blender queues.</p>
+          </div>
+        </div>
+
+        <!-- 5. Main User Roles -->
+        <div class="sec-head">
+          <span class="sec-num">05</span>
+          <h2 class="sec-title">Main User Roles &amp; Access Permissions</h2>
+        </div>
+
+        <table style="margin-bottom: 14px;">
+          <thead>
+            <tr>
+              <th style="width: 20%;">User Role</th>
+              <th style="width: 26%;">Primary Purpose</th>
+              <th style="width: 34%;">Allowed Actions &amp; Screens</th>
+              <th style="width: 20%;">Access Restrictions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill pill-guest">1. Guest User</span><br/><strong style="font-size:8.2pt;">Unregistered Visitor</strong></td>
+              <td>Explore club bar offerings, inspect macro transparency, and evaluate prices before committing to an account.</td>
+              <td>• View Landing Page &amp; active gym bar catalog.<br/>• Filter drinks by goal/allergen &amp; test Shake Customizer.<br/>• Redirected to Sign Up / Log In gate at checkout.</td>
+              <td>Cannot place paid orders, save custom recipes, or trigger Smart Blending.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-member">2. Club Member</span><br/><strong style="font-size:8.2pt;">Registered Athlete</strong></td>
+              <td>Customize goal-matched shakes, avoid allergens, pay cashlessly, and skip the post-workout queue.</td>
+              <td>• Full access to Home Dashboard, Custom Shake Builder, Cart, Express Payment, and Pickup Pass (<code>#B-24</code>).<br/>• Save "My Stacks", view Macro History, switch Light/Dark Theme &amp; Lactose-Free Lock.</td>
+              <td>Cannot modify bar inventory, edit global recipes, or see other members' orders.</td>
+            </tr>
+            <tr>
+              <td><span class="pill pill-admin">3. Barista / Admin</span><br/><strong style="font-size:8.2pt;">Gym Bar Staff</strong></td>
+              <td>Manage incoming digital orders cleanly, honor dietary alerts, and keep live ingredient stock accurate.</td>
+              <td>• View Live Queue Board (separated into <em>On Hold</em>, <em>Blend Now</em>, and <em>Ready</em>).<br/>• Advance order statuses &amp; notify members.<br/>• Toggle out-of-stock flavors/milk bases in real time.</td>
+              <td>Restricted to assigned gym branch POS dashboard and menu stock toggles.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 6. Key Features and Functionality -->
+        <div class="sec-head">
+          <span class="sec-num">06</span>
+          <h2 class="sec-title">Key Features and Core Product Modules</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">⚡ 1. Live Macro Shake Customizer</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">4-step interactive builder (Liquid Base &rarr; Protein Type &amp; Scoops &rarr; Supplement Boosters &rarr; Natural Add-ins) with a sticky Live Macro Dock that updates Calories, Protein, Carbs, Fat, and Price (₸) in real time.</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">✋ 2. Smart Blending Trigger ("Hold Until I Tap")</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Members pay between sets and hold preparation until they tap <em>"Start Blending Now"</em> when exiting the locker room, ensuring an ice-cold, freshly blended drink ready in 4 minutes at shelf <code>#B-24</code>.</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">🛡️ 3. Dietary Lock &amp; Caffeine Safety Guard</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Profile-level <em>Lactose-Free Lock</em> hides dairy ingredients across all screens, while an automated safety modal warns beginners before adding &gt;150mg caffeine boosters after 18:00.</p>
+          </div>
+          <div class="card">
+            <h4 style="font-size: 8.8pt; margin-bottom: 4px;">📊 4. Barista Queue &amp; Inventory Panel</h4>
+            <p style="font-size: 8.1pt; color: var(--muted);">Dedicated Admin Dashboard separating <em>On Hold</em> tickets from active <em>Blending Now</em> tickets, highlighting allergen badges and offering 1-click out-of-stock toggles.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 1: Technical Specification • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>2</strong> of 4</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: FUNCTIONAL REQUIREMENTS (DEDICATED CLEAN PAGE) ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 1: PROJECT BRIEF &amp; TECHNICAL SPECIFICATION</span>
+          <span>SECTION 7 • FUNCTIONAL REQUIREMENTS (FR-01 TO FR-10)</span>
+        </div>
+
+        <div class="sec-head" style="margin-top: 2px;">
+          <span class="sec-num">07</span>
+          <h2 class="sec-title">Functional Requirements Specification (FR-01 to FR-10)</h2>
+        </div>
+        <p style="font-size: 8.4pt; color: var(--muted); margin-bottom: 10px;">
+          Every functional requirement below maps directly to our 3 User Roles, Figma Variables prototype logic (Stage 6), and coded web implementation (Stage 7).
+        </p>
+
+        <table style="margin-bottom: 14px;">
+          <thead>
+            <tr>
+              <th style="width: 10%;">ID</th>
+              <th style="width: 18%;">Role / Module</th>
+              <th style="width: 72%;">Requirement Specification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="req-id">FR-01</span></td>
+              <td><strong>Auth &amp; Role Gate</strong></td>
+              <td>The system shall support role-based access for <em>Guest</em>, <em>Club Member</em>, and <em>Barista Admin</em>, with email/phone authentication, inline form validation errors, and a guest checkout gate that redirects guests to Login while preserving their selected shake.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-02</span></td>
+              <td><strong>Goal &amp; Allergen Filters</strong></td>
+              <td>Users shall filter the bar menu by fitness goal (<em>Muscle Gain, Fat Loss &lt;210 kcal, Pre-Workout</em>) and toggle a persistent <em>Lactose-Free Lock</em> that visually disables or hides dairy bases and whey concentrates.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-03</span></td>
+              <td><strong>Live Macro Engine</strong></td>
+              <td>When a user selects or modifies any liquid base, protein scoop count (1.0 or 1.5 scoops), supplement booster (+5g Creatine, Collagen), or topping, the system shall recalculate total <strong>Kcal, Protein (g), Carbs (g), Fat (g), and Price (₸)</strong> dynamically in real time.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-04</span></td>
+              <td><strong>Safety Modals</strong></td>
+              <td>The system shall trigger an explicit warning modal if a user selects a high-caffeine booster (&gt;150mg) after 18:00 or attempts to select a dairy ingredient while <em>Lactose-Free Lock</em> is enabled.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-05</span></td>
+              <td><strong>Cart &amp; Quantity</strong></td>
+              <td>Users shall add multiple ready-made or custom shakes to the shopping cart, increment/decrement quantities, remove items, apply club bonus points, and inspect itemized macronutrient totals.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-06</span></td>
+              <td><strong>Smart Pickup Timing</strong></td>
+              <td>At checkout, members shall choose between <em>Blend Immediately (~4 min)</em>, <em>Hold Until I Tap "Start Blending"</em>, or <em>Scheduled Pickup Time</em>, and complete cashless payment via simulated Kaspi QR, Apple Pay, or Club Deposit.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-07</span></td>
+              <td><strong>Express Pickup Pass</strong></td>
+              <td>Upon payment confirmation, the system shall generate an active Pickup Pass displaying order code (<code>#B-24</code>), verified allergen tag, live countdown timer, and one-tap <em>"Start Blending Now"</em> trigger.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-08</span></td>
+              <td><strong>Saved Stacks &amp; Log</strong></td>
+              <td>Registered members shall save custom recipes under personal names for 3-tap re-ordering from the Home Dashboard and view their weekly protein/calorie intake history from bar orders.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-09</span></td>
+              <td><strong>Theme &amp; Settings</strong></td>
+              <td>Users shall switch interface theme modes (<strong>Dark Mode / Light Mode</strong>), select their default gym branch, and manage dietary lock and notification settings.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">FR-10</span></td>
+              <td><strong>Barista Admin Panel</strong></td>
+              <td>Baristas shall view incoming orders grouped by status (<em>On Hold / Blending Now / Ready</em>) with highlighted allergen badges, advance order states in 1 click, and toggle out-of-stock ingredients in real time.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card-dark" style="padding: 10px 14px;">
+          <h4 style="font-size: 8.6pt; margin-bottom: 3px;">🔗 Traceability to Figma Variables (Stage 6 Preview)</h4>
+          <p style="font-size: 8pt; color: #CBD5E1;">
+            Requirements <strong>FR-01</strong> through <strong>FR-10</strong> are directly implemented via Figma Local Variables: <code>is_logged_in</code> (FR-01), <code>lactose_free_only</code> (FR-02), <code>total_kcal / total_protein / total_price</code> (FR-03), <code>show_caffeine_modal</code> (FR-04), <code>cart_qty</code> (FR-05), <code>order_status</code> (FR-06/FR-07), and <code>Mode: Light/Dark</code> (FR-09).
+          </p>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 1: Technical Specification • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>3</strong> of 4</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: NON-FUNCTIONAL REQUIREMENTS, SCOPE & TEAM MATRIX ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 1: PROJECT BRIEF &amp; TECHNICAL SPECIFICATION</span>
+          <span>SECTIONS 8 – 9 • NON-FUNCTIONAL REQUIREMENTS, SCOPE &amp; TEAM</span>
+        </div>
+
+        <!-- 8. Non-Functional Requirements -->
+        <div class="sec-head" style="margin-top: 2px;">
+          <span class="sec-num">08</span>
+          <h2 class="sec-title">Non-Functional Requirements (NFR-01 to NFR-06)</h2>
+        </div>
+
+        <table style="margin-bottom: 14px;">
+          <thead>
+            <tr>
+              <th style="width: 11%;">ID</th>
+              <th style="width: 22%;">Category</th>
+              <th style="width: 67%;">Measurable Quality Standard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="req-id">NFR-01</span></td>
+              <td><strong>Performance &amp; Latency</strong></td>
+              <td>Live macronutrient and price calculations in the Custom Shake Builder shall update within <strong>&lt; 100 ms</strong> client-side. Page load time on 4G mobile networks shall not exceed <strong>2.0 seconds</strong>.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">NFR-02</span></td>
+              <td><strong>Accessibility (WCAG 2.2 AA)</strong></td>
+              <td>All normal text shall maintain a minimum contrast ratio of <strong>4.5:1</strong> in both Dark Mode and Light Mode (Primary CTA <code>#0F1115</code> on <code>#CCFF00</code> achieves <strong>14.8:1 AAA</strong>). All interactive touch targets shall be at least <strong><code>48 &times; 48 px</code></strong> (exceeding WCAG 2.5.8) for fatigued post-workout hands. Allergen alerts pair color + icon + text.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">NFR-03</span></td>
+              <td><strong>Responsiveness</strong></td>
+              <td>The interface shall adapt fluidly from compact smartphones (<code>360 &times; 800 px</code>) and standard iOS frames (<code>393 &times; 852 px</code>) up to tablet/desktop viewports (<code>1280px+</code> for the Barista Admin Dashboard) without horizontal overflow.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">NFR-04</span></td>
+              <td><strong>Usability &amp; Ergonomics</strong></td>
+              <td>Primary actions (Sticky Live Macro Bar, <em>Start Blending</em> CTA) shall sit in the lower 35% thumb zone for one-handed gym floor operation. Target <strong>System Usability Scale (SUS) &ge; 80/100</strong>.</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">NFR-05</span></td>
+              <td><strong>Localization Readiness</strong></td>
+              <td>All UI labels use <code>Inter</code> and <code>Plus Jakarta Sans</code> supporting Latin, Cyrillic, and Kazakh extended glyphs (<em>Ә, І, Ң, Ғ, Ү, Ұ, Қ, Ө, Һ</em>) with flexible Auto Layout padding (+30% expansion buffer). Currency displayed in KZT (<code>₸</code>).</td>
+            </tr>
+            <tr>
+              <td><span class="req-id">NFR-06</span></td>
+              <td><strong>Data Integrity &amp; Security</strong></td>
+              <td>Dietary lock settings persist across sessions; numeric macro displays use <code>tabular-nums</code> to prevent jitter; payments use tokenized flows (Kaspi QR / Apple Pay) without storing raw card data locally.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 9. Project Scope and Limitations -->
+        <div class="sec-head">
+          <span class="sec-num">09</span>
+          <h2 class="sec-title">Project Scope, Limitations &amp; Team Responsibilities</h2>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="card" style="border-top: 3px solid var(--emerald);">
+            <span class="pill pill-in">In-Scope (Delivered in Final Project)</span>
+            <ul class="clean" style="margin-top: 5px;">
+              <li>Complete UX foundation: Technical Specification, JTBD Analysis (6 Job Stories), and 3 separate Role User Flows.</li>
+              <li>Structured Figma Design System / UI Kit (9 component types, Variants, Auto Layout, Primitive &rarr; Semantic Variables with Light/Dark modes).</li>
+              <li>11 High-Fidelity UI screens covering Guest, Club Member, and Barista Admin flows.</li>
+              <li>Working Interactive Figma Prototype driven by <strong>Number, Boolean, and String Variables</strong> + Conditional Logic.</li>
+              <li>Responsive coded web implementation (HTML/CSS/JS) matching Figma 1:1 and deployed live on GitHub Pages.</li>
+            </ul>
+          </div>
+          <div class="card" style="border-top: 3px solid var(--coral);">
+            <span class="pill pill-out">Out-of-Scope &amp; Known Limitations</span>
+            <ul class="clean" style="margin-top: 5px;">
+              <li><strong>No External City Delivery:</strong> Strictly an in-club Express Click &amp; Collect service; no courier GPS tracking.</li>
+              <li><strong>No Workout / Rep Logging:</strong> Does not compete with Hevy or Strava for exercise tracking.</li>
+              <li><strong>No Retail 2.5kg Tub Warehousing:</strong> Focuses on single-serving bar drinks, shots, and grab-and-go snacks.</li>
+              <li><strong>Simulated Payment &amp; Backend:</strong> For academic prototype scope, Kaspi QR / Apple Pay and Barista POS sync run via client-side state rather than live banking APIs.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Team Responsibility Matrix -->
+        <div class="card-dark">
+          <h4 style="font-size: 9pt; margin-bottom: 6px;">👥 Team Contribution Matrix (Exact 2-Member Division)</h4>
+          <div class="grid-2" style="font-size: 8.1pt; color: #E2E8F0;">
+            <div style="background: var(--bg-card); padding: 9px 11px; border-radius: 6px; border: 1px solid #334155;">
+              <div style="color: var(--volt); font-weight: 800; margin-bottom: 3px;">Irgimbayev Adi — UX Research, IA &amp; Code Lead</div>
+              • Stage 1 Technical Specification &amp; Stage 2 JTBD Analysis<br/>
+              • Stage 3 User Flows for Guest, Member &amp; Barista roles<br/>
+              • Guest Landing, Auth &amp; Barista Admin Panel UI screens<br/>
+              • Conditional Variable Logic &amp; Stage 7 Coded Web App + Deploy
+            </div>
+            <div style="background: var(--bg-card); padding: 9px 11px; border-radius: 6px; border: 1px solid #334155;">
+              <div style="color: var(--volt); font-weight: 800; margin-bottom: 3px;">Ydyrys Yertis — Design System, UI &amp; Prototype Lead</div>
+              • Stage 4 Figma UI Kit (9 Component Sets, Variants, Auto Layout)<br/>
+              • Figma Variable Collections (Primitives, Semantic Light/Dark)<br/>
+              • Core Member UI Screens (Home, Shake Builder, Cart, Pickup Pass)<br/>
+              • Stage 6 Interactive Figma Prototype Assembly &amp; Stage 8 Deck Visuals
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 1: Technical Specification • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>4</strong> of 4</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

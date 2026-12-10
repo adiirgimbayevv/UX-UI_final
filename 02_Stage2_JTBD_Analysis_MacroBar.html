@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02_JTBD_Analysis_MacroBar — Final Project Stage 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0F1115;
+      --bg-card: #181B22;
+      --surface: #FFFFFF;
+      --bg-light: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #475569;
+      --volt: #CCFF00;
+      --volt-dark: #65A30D;
+      --emerald: #10B981;
+      --emerald-bg: #D1FAE5;
+      --sky: #0284C7;
+      --sky-bg: #E0F2FE;
+      --purple: #7C3AED;
+      --purple-bg: #EDE9FE;
+      --amber: #D97706;
+      --amber-bg: #FEF3C7;
+      --coral: #E11D48;
+      --coral-bg: #FFE4E6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #CBD5E1;
+      color: var(--text);
+      font-size: 9.4pt;
+      line-height: 1.44;
+    }
+
+    .toolbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-dark);
+      color: white;
+      padding: 11px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 9999;
+      border-bottom: 2px solid var(--volt);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+    .toolbar-badge {
+      background: var(--volt);
+      color: var(--bg-dark);
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 11px;
+    }
+    .btn-print {
+      background: var(--volt);
+      color: var(--bg-dark);
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .doc-wrapper {
+      padding: 64px 0 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .page {
+      width: 210mm;
+      height: 297mm;
+      background: var(--surface);
+      padding: 13mm 14mm 11mm 14mm;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    @page { size: A4 portrait; margin: 0; }
+    @media print {
+      body { background: none; }
+      .toolbar { display: none !important; }
+      .doc-wrapper { padding: 0; gap: 0; }
+      .page { box-shadow: none; }
+      .page:last-child { page-break-after: auto; break-after: auto; }
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 7.8pt;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .page-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7.8pt;
+      color: var(--muted);
+    }
+
+    h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--bg-dark); }
+
+    .hero {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 12px;
+      padding: 16px 20px;
+      border-left: 6px solid var(--volt);
+      margin-bottom: 12px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(204,255,0,0.14);
+      color: var(--volt);
+      border: 1px solid rgba(204,255,0,0.4);
+      font-size: 7.5pt;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 99px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .hero h1 { color: white; font-size: 19pt; line-height: 1.15; margin-bottom: 4px; }
+    .hero h1 span { color: var(--volt); }
+    .hero p { color: #CBD5E1; font-size: 8.6pt; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 9px 0 7px;
+    }
+    .sec-num {
+      background: var(--bg-dark);
+      color: var(--volt);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 9pt;
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+    .sec-title { font-size: 12pt; font-weight: 800; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    .card {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    ul.clean { list-style: none; padding-left: 0; }
+    ul.clean li {
+      position: relative;
+      padding-left: 13px;
+      margin-bottom: 4px;
+      font-size: 8.2pt;
+    }
+    ul.clean li::before {
+      content: "•";
+      position: absolute;
+      left: 2px;
+      color: var(--volt-dark);
+      font-weight: 900;
+    }
+
+    /* Job Dimension Cards */
+    .dim-card {
+      border-radius: 10px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      background: white;
+    }
+    .dim-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 7.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    /* Job Story Cards */
+    .story-card {
+      background: var(--bg-dark);
+      color: white;
+      border-radius: 9px;
+      padding: 9px 11px;
+      border-left: 4px solid var(--volt);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .story-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.4pt;
+    }
+    .story-id {
+      color: var(--volt);
+      font-weight: 800;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.04em;
+    }
+    .story-role {
+      background: rgba(255,255,255,0.1);
+      color: #E2E8F0;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .story-line {
+      font-size: 7.9pt;
+      color: #F8FAFC;
+      line-height: 1.34;
+    }
+    .story-line strong {
+      color: var(--volt);
+      font-weight: 700;
+    }
+    .story-map {
+      border-top: 1px solid #262A34;
+      padding-top: 4px;
+      font-size: 7.2pt;
+      color: #94A3B8;
+    }
+    .story-map span {
+      color: #10B981;
+      font-weight: 700;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #F1F5F9;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 7.5pt;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div style="display:flex; align-items:center; gap:12px; font-size:13px;">
+      <span class="toolbar-badge">FINAL PROJECT • STAGE 2 (10 PTS)</span>
+      <span><strong>02_JTBD_Analysis_MacroBar.pdf</strong> • Team: Irgimbayev Adi &amp; Ydyrys Yertis</span>
+    </div>
+    <button class="btn-print" onclick="window.print()">🖨️ Save as PDF (Ctrl + P)</button>
+  </div>
+
+  <div class="doc-wrapper">
+
+    <!-- ==================== PAGE 1: TARGET USERS, PROBLEMS & 3 JOB DIMENSIONS ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 2: JOBS TO BE DONE (JTBD) ANALYSIS</span>
+          <span>PART 1 • USERS, PROBLEMS &amp; JOB DIMENSIONS</span>
+        </div>
+
+        <div class="hero">
+          <div class="hero-tag">UI/UX Design Final Examination • Deliverable 2</div>
+          <h1>Jobs To Be Done (JTBD) Analysis — Macro<span>Bar</span></h1>
+          <p>
+            Understanding the functional tasks, emotional motivations, and social drivers that lead gym members and baristas to "hire" MacroBar instead of waiting in traditional fitness-bar queues.
+          </p>
+        </div>
+
+        <!-- 1. Identification of Target Users & Core Problems -->
+        <div class="sec-head">
+          <span class="sec-num">01</span>
+          <h2 class="sec-title">Target User Groups, Main Problems &amp; Unmet Needs</h2>
+        </div>
+
+        <table style="margin-bottom: 12px;">
+          <thead>
+            <tr>
+              <th style="width: 22%;">User Segment &amp; Role</th>
+              <th style="width: 39%;">Main Problems Today (Current Workarounds)</th>
+              <th style="width: 39%;">Core Unmet Needs</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Time-Pressed Lifter</strong><br/><span style="color:var(--muted);">(Registered Member • 21–35 y.o.)</span></td>
+              <td>• Waits 10–15 min in line after evening workouts (18:00–21:00).<br/>• Ordering before showering leaves the shake warm and separated.<br/>• Carries messy creatine powder tubs in work bags.</td>
+              <td>• Receive a freshly blended, ice-cold shake within 60 seconds of exiting the locker room.<br/>• Re-order their personal recipe in &le;3 taps without carrying cash.</td>
+            </tr>
+            <tr>
+              <td><strong>2. Macro &amp; Lactose-Sensitive Athlete</strong><br/><span style="color:var(--muted);">(Registered Member / Guest • 19–30 y.o.)</span></td>
+              <td>• Printed bar menus hide exact Kcal/Protein/Sugar and protein brands.<br/>• Verbal orders over loud blenders lead to regular dairy milk mix-ups causing stomach pain.</td>
+              <td>• Instant gram-by-gram live macro recalculation for every ingredient swap.<br/>• Guaranteed 100% lactose-free filter lock and clear brand/allergen verification.</td>
+            </tr>
+            <tr>
+              <td><strong>3. Gym Barista / Bar Admin</strong><br/><span style="color:var(--muted);">(Service Provider • Club Staff)</span></td>
+              <td>• Overwhelmed during peak-hour rushes trying to shout over blenders, take payments, and answer 10 nutrition questions per guest.<br/>• Wastes expensive whey isolate when remaking misheard orders.</td>
+              <td>• Clean digital queue separating <em>Hold</em> vs. <em>Blend Now</em> orders with bold allergen tags.<br/>• 1-click out-of-stock switches to stop orders for depleted flavors.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- 2. Functional, Emotional & Social Jobs -->
+        <div class="sec-head">
+          <span class="sec-num">02</span>
+          <h2 class="sec-title">Core JTBD Framework: Functional, Emotional &amp; Social Jobs</h2>
+        </div>
+
+        <div class="grid-3" style="margin-bottom: 12px;">
+          <!-- Functional Jobs -->
+          <div class="dim-card" style="border-top: 4px solid var(--emerald);">
+            <span class="dim-badge" style="background:var(--emerald-bg); color:#065F46;">⚙️ Functional Jobs</span>
+            <p style="font-size:7.8pt; color:var(--muted); margin-bottom:6px;"><em>Practical tasks the user must complete accurately:</em></p>
+            <ul class="clean">
+              <li>Hit exact post-workout nutrition targets (e.g., <strong>35g+ Protein, &le;220 kcal, +5g Creatine</strong>) without manual math.</li>
+              <li>Verify ingredients and exclude lactose, gluten, or excess evening caffeine (&gt;150mg).</li>
+              <li>Synchronize drink preparation time with the exact moment the user finishes showering.</li>
+              <li>Pay digitally (Kaspi QR / Apple Pay) without carrying a physical wallet on the gym floor.</li>
+              <li><strong>(Barista)</strong> Process 30+ rush-hour shakes accurately with zero verbal miscommunication.</li>
+            </ul>
+          </div>
+
+          <!-- Emotional Jobs -->
+          <div class="dim-card" style="border-top: 4px solid var(--sky);">
+            <span class="dim-badge" style="background:var(--sky-bg); color:#075985;">💙 Emotional Jobs</span>
+            <p style="font-size:7.8pt; color:var(--muted); margin-bottom:6px;"><em>How the user wants to feel (or avoid feeling):</em></p>
+            <ul class="clean">
+              <li><strong>Feel in complete control</strong> of their diet and fitness progress (no guessing hidden calories).</li>
+              <li><strong>Feel safe and relaxed</strong> knowing their drink will not trigger lactose intolerance or ruin their sleep.</li>
+              <li><strong>Avoid post-workout frustration</strong> and impatience from standing sweaty in a slow bar queue.</li>
+              <li><strong>Eliminate social awkwardness</strong> of holding up the line while asking a busy barista about protein brands and ingredients.</li>
+              <li><strong>(Barista)</strong> Feel calm and organized during peak evening hours.</li>
+            </ul>
+          </div>
+
+          <!-- Social Jobs -->
+          <div class="dim-card" style="border-top: 4px solid var(--purple);">
+            <span class="dim-badge" style="background:var(--purple-bg); color:#5B21B6;">🌟 Social Jobs</span>
+            <p style="font-size:7.8pt; color:var(--muted); margin-bottom:6px;"><em>How the user wants to be perceived by others:</em></p>
+            <ul class="clean">
+              <li>Be perceived as a <strong>disciplined, knowledgeable athlete</strong> who optimizes recovery and nutrition scientifically.</li>
+              <li>Look <strong>efficient and modern</strong> — walking past the 10-person queue to grab their labeled express cup (<code>#B-24</code>) effortlessly.</li>
+              <li>Be a <strong>considerate club member</strong> who doesn't slow down fellow gym-goers at the counter.</li>
+              <li>Share custom "Signature Stacks" with gym buddies or personal trainers as a badge of fitness expertise.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Core Switch Insight (Push / Pull / Anxiety) -->
+        <div class="card" style="background: var(--bg-dark); color: white; border: none; padding: 11px 14px;">
+          <h4 style="color: var(--volt); font-size: 9pt; margin-bottom: 5px;">🎯 Core Product Job Statement (Why Users "Hire" MacroBar)</h4>
+          <p style="font-size: 8.6pt; color: #F1F5F9;">
+            Gym members do not simply want to "buy a drink" — they hire <strong>MacroBar</strong> to <strong>bridge the gap between finishing a hard workout and fueling recovery on time, with 100% macro certainty and zero queue friction</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 2: JTBD Analysis • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>1</strong> of 2</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: 6 JOB STORIES & FEATURE MAPPING ==================== -->
+    <section class="page">
+      <div>
+        <div class="page-header">
+          <span>FINAL PROJECT • STAGE 2: JOBS TO BE DONE (JTBD) ANALYSIS</span>
+          <span>PART 2 • JOB STORIES (REQUIRED FORMAT) &amp; UX MAPPING</span>
+        </div>
+
+        <div class="sec-head">
+          <span class="sec-num">03</span>
+          <h2 class="sec-title">6 Detailed Job Stories (Covering All 3 User Roles)</h2>
+        </div>
+        <p style="font-size: 8.3pt; color: var(--muted); margin-bottom: 9px;">
+          Each Job Story follows the required JTBD syntax — <em>"When [situation], I want to [motivation or action], So I can [expected outcome]"</em> — and maps directly to specific MacroBar screens and Figma Variables.
+        </p>
+
+        <!-- 6 Job Stories in 2x3 Grid -->
+        <div class="grid-2" style="gap: 10px; margin-bottom: 12px;">
+
+          <!-- JTBD 1 -->
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-id">JTBD #01 • SMART TIMING</span>
+              <span class="story-role">Club Member (Busy Lifter)</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> I finish my last heavy lifting set at 19:45 and head to the locker room during peak gym hours,<br/>
+              <strong>I want to</strong> pre-pay for my shake and tap "Start Blending Now" 4 minutes before walking out,<br/>
+              <strong>So I can</strong> pick up a freshly blended, ice-cold drink without waiting 12 minutes in line or drinking a separated shake.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Smart Pickup Timing ("Hold Until I Tap") + Pickup Pass <code>#B-24</code></div>
+          </div>
+
+          <!-- JTBD 2 -->
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-id">JTBD #02 • LIVE MACRO PRECISION</span>
+              <span class="story-role">Club Member (Cutting Diet)</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> I am on a strict calorie deficit and customizing a post-workout smoothie with extra protein or fruit,<br/>
+              <strong>I want to</strong> see the exact calories, protein, carbs, and fats update live with every ingredient tap,<br/>
+              <strong>So I can</strong> stay strictly under 220 kcal while hitting at least 25g of protein and log it accurately into my food tracker.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Custom Shake Builder + Sticky Live Macro Dock (Number Variables)</div>
+          </div>
+
+          <!-- JTBD 3 -->
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-id">JTBD #03 • ALLERGEN SAFETY</span>
+              <span class="story-role">Club Member (Lactose-Free)</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> I am browsing the gym shake bar menu with lactose intolerance,<br/>
+              <strong>I want to</strong> activate a permanent "Lactose-Free Only" filter that hides dairy milk and whey concentrate,<br/>
+              <strong>So I can</strong> order confidently with zero risk of bartender mix-ups or stomach pain after training.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Persistent Lactose-Free Lock (Boolean Variable) + Verified Ticket Tag</div>
+          </div>
+
+          <!-- JTBD 4 -->
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-id">JTBD #04 • EVENING CAFFEINE GUARD</span>
+              <span class="story-role">Guest / Beginner Athlete</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> I am a beginner choosing a functional booster for an evening 20:00 workout,<br/>
+              <strong>I want to</strong> read clear micro-explanations of supplements and receive an automatic alert if a booster has high caffeine,<br/>
+              <strong>So I can</strong> choose safe, effective ingredients like Creatine without accidentally ruining my night's sleep.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Supplement Info Sheet + High-Caffeine Warning Modal (&gt;150mg)</div>
+          </div>
+
+          <!-- JTBD 5 -->
+          <div class="story-card">
+            <div class="story-header">
+              <span class="story-id">JTBD #05 • 3-TAP HABIT REPEAT</span>
+              <span class="story-role">Club Member (Regular)</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> I finish my regular Tuesday/Thursday workout with tired, sweaty hands,<br/>
+              <strong>I want to</strong> re-order my saved "Post-Leg Day ISO100 + Creatine" recipe directly from the Home screen with one hand,<br/>
+              <strong>So I can</strong> complete my order in under 15 seconds without repeating my recipe out loud over loud blenders.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Saved Custom Stacks Carousel + 48px One-Handed Touch Targets</div>
+          </div>
+
+          <!-- JTBD 6 -->
+          <div class="story-card" style="border-left-color: #38BDF8;">
+            <div class="story-header">
+              <span class="story-id" style="color: #38BDF8;">JTBD #06 • RUSH-HOUR BAR CONTROL</span>
+              <span class="story-role">Barista / Gym Bar Admin</span>
+            </div>
+            <div class="story-line">
+              <strong>When</strong> 12 gym members finish a group class at the same time and almond milk runs low,<br/>
+              <strong>I want to</strong> see a prioritized digital queue showing exact scoop dosages, allergen flags, and 1-click stock toggles,<br/>
+              <strong>So I can</strong> blend every shake accurately on the first try and prevent members from ordering out-of-stock items.
+            </div>
+            <div class="story-map"><span>&rarr; Product Feature:</span> Barista Admin Dashboard (Live Queue + Instant Out-of-Stock Switches)</div>
+          </div>
+
+        </div>
+
+        <!-- JTBD to Design Traceability Summary -->
+        <div class="sec-head">
+          <span class="sec-num">04</span>
+          <h2 class="sec-title">JTBD &rarr; Design Decision Traceability Summary</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 15%;">JTBD Link</th>
+              <th style="width: 28%;">User Outcome Needed</th>
+              <th style="width: 27%;">Resulting UI Screen / Component</th>
+              <th style="width: 30%;">Figma Variable Controlling It (Stage 6)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>JTBD #01</strong></td>
+              <td>Fresh drink right after shower</td>
+              <td>Smart Pickup Timing &amp; Pickup Pass <code>#B-24</code></td>
+              <td><code>order_status</code> (String: On Hold &rarr; Blending &rarr; Ready)</td>
+            </tr>
+            <tr>
+              <td><strong>JTBD #02</strong></td>
+              <td>Zero mental calorie/protein math</td>
+              <td>Custom Shake Builder + Sticky Live Macro Dock</td>
+              <td><code>total_kcal</code>, <code>total_protein</code>, <code>total_price</code> (Number)</td>
+            </tr>
+            <tr>
+              <td><strong>JTBD #03 &amp; #04</strong></td>
+              <td>Allergen &amp; late caffeine protection</td>
+              <td>Lactose-Free Toggle &amp; Warning Modal Pop-up</td>
+              <td><code>lactose_free_only</code>, <code>show_caffeine_modal</code> (Boolean)</td>
+            </tr>
+            <tr>
+              <td><strong>JTBD #05 &amp; #06</strong></td>
+              <td>Fast repeat + zero bar errors</td>
+              <td>Saved Stacks Widget + Barista Admin Queue</td>
+              <td><code>selected_role</code>, <code>cart_qty</code>, <code>is_almond_in_stock</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="page-footer">
+        <span>MacroBar Final Project • Stage 2: JTBD Analysis • Irgimbayev Adi &amp; Ydyrys Yertis</span>
+        <span>Page <strong>2</strong> of 2</span>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>
