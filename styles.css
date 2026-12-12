@@ -1,10 +1,10 @@
 /* ==========================================================================
-   MacroBar Design System — 1:1 Match with Figma Local Variables
+   MacroBar Design System — 1:1 Match with Figma's 98 Local Variables
    Collections: Primitives (18) + Semantic (17, Dark & Light Modes)
    ========================================================================== */
 
 :root {
-  /* Primitives Collection */
+  /* Primitives Collection (18 Variables) */
   --p-obsidian: #0F1115;
   --p-slate: #181B22;
   --p-slate-elevated: #222630;
@@ -55,11 +55,11 @@
   --touch-min: 48px;
 }
 
-/* Semantic Collection — MODE: LIGHT (Matches Figma Semantic: Light Column 1:1) */
+/* Semantic Collection — MODE: LIGHT (1:1 with Figma Semantic: Light Column) */
 [data-theme="light"] {
   --bg-page: var(--p-light-bg);
   --bg-surface: var(--p-white);
-  --bg-elevated: #F1F5F9;
+  --bg-elevated: var(--p-border-light);
   --border-subtle: var(--p-border-light);
   --text-primary: var(--p-obsidian);
   --text-secondary: var(--p-ink-secondary);
