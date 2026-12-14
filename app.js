@@ -40,21 +40,21 @@ const AppState = {
   cart_protein: 39,
   cart_is_empty: true,
   cart_has_items: false,
-  pickup_timing: 'Hold',         // 'Immediate' | 'Hold' | 'Schedule'
-  payment_method: 'Kaspi QR',    // 'Kaspi QR' | 'Apple Pay' | 'Club Deposit'
+  pickup_timing: 'Hold',
+  payment_method: 'Kaspi QR',
   payment_error: false,
 
   // Auth, Roles & Preferences
   is_logged_in: false,
   lactose_free_only: true,
-  selected_role: 'Guest',        // 'Guest' | 'Member' | 'Barista'
-  order_status: 'On Hold',       // 'On Hold' | 'Blending (03:45)' | 'Ready at Shelf #B-24'
+  selected_role: 'Guest',
+  order_status: 'On Hold',
   active_tab: 'Menu',
   current_screen: 'landing',
-  theme_mode: 'dark',            // Semantic Mode: 'dark' | 'light'
+  theme_mode: 'dark',
   goal_filter: 'Muscle Gain',
-  liquid_base: 'almond',         // 'almond' | 'water' | 'whole'
-  protein_scoops: '1.5',         // '1.0' | '1.5'
+  liquid_base: 'almond',
+  protein_scoops: '1.5',
   auth_error: false,
   pending_checkout: false,
 
@@ -82,8 +82,8 @@ const AppState = {
 
 const BASE_DATA = {
   almond: { name: 'Almond Milk', kcal: 45, p: 1, c: 2, f: 3, price: 250, dairy: false },
-  water:  { name: 'Filtered Water', kcal: 0, p: 0, c: 0, f: 0, price: 0, dairy: false },
-  whole:  { name: 'Whole Milk', kcal: 120, p: 8, c: 12, f: 6, price: 150, dairy: true }
+  water: { name: 'Filtered Water', kcal: 0, p: 0, c: 0, f: 0, price: 0, dairy: false },
+  whole: { name: 'Whole Milk', kcal: 120, p: 8, c: 12, f: 6, price: 150, dairy: true }
 };
 
 const SCOOP_DATA = {
@@ -540,7 +540,7 @@ function renderPhone() {
           <option>📍 World Class Almaty</option>
           <option>📍 Hero's Journey</option>
         </select>
-        <button class="pill ${AppState.lactose_free_only ? 'pill-volt' : ''}" onclick="toggleLactoseLock()">
+        <button class="pill ${AppState.lactose_free_only ? 'pill-volt' : ''}" style="min-width:138px; justify-content:center;" onclick="toggleLactoseLock()">
           ${AppState.lactose_free_only ? '✓ Lactose-Free Lock' : 'Lactose Filter OFF'}
         </button>
       </div>
@@ -643,10 +643,10 @@ function renderPhone() {
     const creatineOut = !AppState.stock.creatine;
 
     vp.innerHTML = `
-      <div class="top-nav-row">
+      <div class="top-nav-row" style="position:relative;">
         <button class="icon-btn" onclick="goScreen('menu','Menu')">&larr;</button>
-        <strong>Shake builder</strong>
-        <button class="pill ${AppState.lactose_free_only ? 'pill-info' : ''}" onclick="toggleLactoseLock()">
+        <strong style="position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; white-space:nowrap;">Shake builder</strong>
+        <button class="pill ${AppState.lactose_free_only ? 'pill-info' : ''}" style="min-width:92px; justify-content:center;" onclick="toggleLactoseLock()">
           ${AppState.lactose_free_only ? '🔒 LF LOCK' : 'LF OFF'}
         </button>
       </div>
@@ -657,20 +657,20 @@ function renderPhone() {
 
       <div style="display:flex; flex-direction:column; gap:6px;">
         <div class="input-label">01 Liquid Base</div>
-        <button class="mod-row ${AppState.liquid_base==='almond' ? 'selected' : ''} ${almondOut ? 'disabled' : ''}" onclick="setBase('almond')">
+        <button class="mod-row ${AppState.liquid_base === 'almond' ? 'selected' : ''} ${almondOut ? 'disabled' : ''}" onclick="setBase('almond')">
           <div style="display:flex; align-items:center; gap:9px;">
             <span class="radio-dot"></span>
             <div><strong style="font-size:12.5px;">Almond Milk</strong><div class="muted" style="font-size:10.5px;">${almondOut ? 'Out of stock (Barista toggled OFF)' : '+250 ₸ · 45 kcal'}</div></div>
           </div>
           ${almondOut ? '<span style="color:var(--text-error); font-size:10.5px; font-weight:700;">OUT</span>' : ''}
         </button>
-        <button class="mod-row ${AppState.liquid_base==='water' ? 'selected' : ''}" onclick="setBase('water')">
+        <button class="mod-row ${AppState.liquid_base === 'water' ? 'selected' : ''}" onclick="setBase('water')">
           <div style="display:flex; align-items:center; gap:9px;">
             <span class="radio-dot"></span>
             <div><strong style="font-size:12.5px;">Filtered Water</strong><div class="muted" style="font-size:10.5px;">+0 ₸ · 0 kcal</div></div>
           </div>
         </button>
-        <button class="mod-row ${AppState.liquid_base==='whole' ? 'selected' : ''} ${wholeLocked ? 'disabled' : ''}" onclick="setBase('whole')">
+        <button class="mod-row ${AppState.liquid_base === 'whole' ? 'selected' : ''} ${wholeLocked ? 'disabled' : ''}" onclick="setBase('whole')">
           <div style="display:flex; align-items:center; gap:9px;">
             <span class="radio-dot"></span>
             <div><strong style="font-size:12.5px;">Whole Milk</strong><div class="muted" style="font-size:10.5px;">${wholeLocked ? 'Lactose-Free Lock' : '+150 ₸ · 120 kcal'}</div></div>
@@ -681,13 +681,13 @@ function renderPhone() {
 
       <div style="display:flex; flex-direction:column; gap:6px;">
         <div class="input-label">02 Protein Source</div>
-        <button class="mod-row ${AppState.protein_scoops==='1.0' ? 'selected' : ''}" onclick="setScoops('1.0')">
+        <button class="mod-row ${AppState.protein_scoops === '1.0' ? 'selected' : ''}" onclick="setScoops('1.0')">
           <div style="display:flex; align-items:center; gap:9px;">
             <span class="radio-dot"></span>
             <div><strong style="font-size:12.5px;">1 Scoop / 25g P</strong><div class="muted" style="font-size:10.5px;">1,600 ₸</div></div>
           </div>
         </button>
-        <button class="mod-row ${AppState.protein_scoops==='1.5' ? 'selected' : ''}" onclick="setScoops('1.5')">
+        <button class="mod-row ${AppState.protein_scoops === '1.5' ? 'selected' : ''}" onclick="setScoops('1.5')">
           <div style="display:flex; align-items:center; gap:9px;">
             <span class="radio-dot"></span>
             <div><strong style="font-size:12.5px;">1.5 Scoops / 38g P</strong><div class="muted" style="font-size:10.5px;">2,150 ₸</div></div>
@@ -785,10 +785,10 @@ function renderPhone() {
         <div style="display:flex; flex-direction:column; gap:6px;">
           <div class="top-nav-row"><strong class="heading-3">Smart pickup timing</strong><span class="muted" style="font-size:10px;">CHOOSE ONE</span></div>
           ${[
-            { id: 'Immediate', label: 'Blend Immediately ~4 min' },
-            { id: 'Hold', label: "Hold Until I Tap 'Start Blending'" },
-            { id: 'Schedule', label: 'Schedule 20:15' }
-          ].map(t => `
+          { id: 'Immediate', label: 'Blend Immediately ~4 min' },
+          { id: 'Hold', label: "Hold Until I Tap 'Start Blending'" },
+          { id: 'Schedule', label: 'Schedule 20:15' }
+        ].map(t => `
             <button class="mod-row ${AppState.pickup_timing === t.id ? 'selected' : ''}" onclick="AppState.pickup_timing='${t.id}'; renderAll()">
               <div style="display:flex; align-items:center; gap:9px;">
                 <span class="radio-dot"></span>
@@ -872,7 +872,7 @@ function renderPhone() {
 
       <div style="margin-top:auto; display:flex; flex-direction:column; gap:8px;">
         ${isHold ? `<button class="btn-primary" onclick="tapStartBlending()">▶ Tap to Start Blending Now</button>` :
-          isBlending ? `<button class="btn-primary" style="background:var(--p-sky-carbs); color:#0F1115;">⚡ Blending at Express Bar (03:45)...</button>` :
+        isBlending ? `<button class="btn-primary" style="background:var(--p-sky-carbs); color:#0F1115;">⚡ Blending at Express Bar (03:45)...</button>` :
           `<button class="btn-primary" style="background:var(--p-emerald-protein); color:#0F1115;" onclick="goScreen('menu','Menu')">✓ Picked Up — Back to Menu</button>`}
         <button class="btn-secondary" onclick="goScreen('admin')">Inspect Ticket in Barista POS &rarr;</button>
       </div>
@@ -954,14 +954,14 @@ function renderPhone() {
         <div class="heading-1">In the loop.</div>
       </div>
       ${AppState.notifications.map(n => `
-        <div class="ui-card" style="border-left:4px solid ${n.type==='pickup'?'var(--p-emerald-protein)':n.type==='warn'?'var(--p-amber-warning)':'var(--p-electric-volt)'};">
+        <div class="ui-card" style="border-left:4px solid ${n.type === 'pickup' ? 'var(--p-emerald-protein)' : n.type === 'warn' ? 'var(--p-amber-warning)' : 'var(--p-electric-volt)'};">
           <div class="top-nav-row" style="font-size:10px; font-weight:700;">
-            <span style="color:${n.type==='pickup'?'var(--text-success)':n.type==='warn'?'var(--text-warning)':'var(--text-info)'}; text-transform:uppercase;">${n.type}</span>
+            <span style="color:${n.type === 'pickup' ? 'var(--text-success)' : n.type === 'warn' ? 'var(--text-warning)' : 'var(--text-info)'}; text-transform:uppercase;">${n.type}</span>
             <span class="muted">${n.time}</span>
           </div>
           <strong style="font-size:13px;">${n.title}</strong>
           <p class="muted" style="font-size:11.5px;">${n.body}</p>
-          ${n.actionText ? `<button style="background:none; border:none; color:var(--text-success); font-weight:700; font-size:11.5px; text-align:left; cursor:pointer; padding:0;" onclick="goScreen('${n.actionScreen}','${n.actionScreen==='builder'?'Builder':'Cart'}')">${n.actionText}</button>` : ''}
+          ${n.actionText ? `<button style="background:none; border:none; color:var(--text-success); font-weight:700; font-size:11.5px; text-align:left; cursor:pointer; padding:0;" onclick="goScreen('${n.actionScreen}','${n.actionScreen === 'builder' ? 'Builder' : 'Cart'}')">${n.actionText}</button>` : ''}
         </div>
       `).join('')}
     `;
@@ -971,13 +971,13 @@ function renderPhone() {
   if (showBottomNav) {
     nav.innerHTML = `
       <nav class="bottom-nav">
-        <button class="nav-tab ${AppState.active_tab==='Menu'?'active':''}" onclick="goScreen('menu','Menu')"><span>🥤</span><span>Menu</span></button>
-        <button class="nav-tab ${AppState.active_tab==='Builder'?'active':''}" onclick="goScreen('builder','Builder')"><span>⚡</span><span>Builder</span></button>
-        <button class="nav-tab ${AppState.active_tab==='Cart'?'active':''}" onclick="goScreen('cart','Cart')">
+        <button class="nav-tab ${AppState.active_tab === 'Menu' ? 'active' : ''}" onclick="goScreen('menu','Menu')"><span>🥤</span><span>Menu</span></button>
+        <button class="nav-tab ${AppState.active_tab === 'Builder' ? 'active' : ''}" onclick="goScreen('builder','Builder')"><span>⚡</span><span>Builder</span></button>
+        <button class="nav-tab ${AppState.active_tab === 'Cart' ? 'active' : ''}" onclick="goScreen('cart','Cart')">
           <span>🛒</span><span>Cart</span>
           <span class="cart-badge">${AppState.cart_qty}</span>
         </button>
-        <button class="nav-tab ${AppState.active_tab==='Profile'?'active':''}" onclick="goScreen('profile','Profile')"><span>👤</span><span>Profile</span></button>
+        <button class="nav-tab ${AppState.active_tab === 'Profile' ? 'active' : ''}" onclick="goScreen('profile','Profile')"><span>👤</span><span>Profile</span></button>
       </nav>
     `;
   }
@@ -999,10 +999,10 @@ function renderAdmin() {
     document.getElementById(elId).innerHTML = list.length === 0
       ? `<div class="muted" style="font-size:11.5px; text-align:center; padding:16px 4px;">No orders in ${status}</div>`
       : list.map(o => `
-        <div class="ui-card ${status==='Blending' ? 'featured' : ''}" style="padding:11px;">
+        <div class="ui-card ${status === 'Blending' ? 'featured' : ''}" style="padding:11px;">
           <div class="top-nav-row">
             <strong class="heading-3">${o.id}</strong>
-            <span class="pill ${status==='Ready'?'pill-success':status==='Blending'?'pill-info':'pill-warn'}" style="font-size:10px; padding:2px 7px;">${status}</span>
+            <span class="pill ${status === 'Ready' ? 'pill-success' : status === 'Blending' ? 'pill-info' : 'pill-warn'}" style="font-size:10px; padding:2px 7px;">${status}</span>
           </div>
           <strong style="font-size:13px;">${o.title}</strong>
           <div class="muted" style="font-size:11px;">${o.meta}</div>
