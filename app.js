@@ -537,8 +537,8 @@ function renderPhone() {
       <div class="top-nav-row">
         <select class="ui-select" style="min-height:36px; width:auto; padding:4px 10px; font-size:12px; font-weight:600;">
           <option>📍 Invictus Samal Bar</option>
-          <option>📍 World Class Almaty</option>
-          <option>📍 Hero's Journey</option>
+          <option>📍 Workout</option>
+          <option>📍 Aqon Gym</option>
         </select>
         <button class="pill ${AppState.lactose_free_only ? 'pill-volt' : ''}" style="min-width:138px; justify-content:center;" onclick="toggleLactoseLock()">
           ${AppState.lactose_free_only ? '✓ Lactose-Free Lock' : 'Lactose Filter OFF'}
